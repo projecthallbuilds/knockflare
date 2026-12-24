@@ -1,0 +1,3442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Friday Night Cup · Knockflare</title>
+  <style>@font-face {
+  font-family: "Wide fallback";
+  src: local("Arial Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("DejaVu Sans Bold");
+  size-adjust: 72%;
+  font-weight: 800;
+}
+:root {
+  --night: #101115;
+  --white: #f7f7f3;
+  --lime: #ceff36;
+  --lilac: #cabbff;
+  --muted: #aaaaba;
+  --headline: Impact, Haettenschweiler, "Arial Narrow", "Avenir Next Condensed", "Roboto Condensed", "Wide fallback", sans-serif;
+  --side: clamp(24px, 3.65vw, 72px);
+  --gap: clamp(44px, 6.4vw, 130px);
+  --top: clamp(125px, 16.8vh, 194px);
+  --space: clamp(16px, 3.4vh, 42px);
+  --heading: clamp(34px, 4.1vh, 48px);
+  --row: clamp(48px, 6.15vh, 78px);
+  --wire: #69677b;
+  --cut: 13px;
+  --shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 86% 54%, #2f264438, transparent 37%),
+    radial-gradient(#90909012 .9px, transparent .95px) 0 0 / 12px 12px,
+    var(--night);
+  color: var(--white);
+  font: 16px/1.35 "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; border: 0; border-radius: 0; padding: 0; min-width: 0; background: none }
+button { cursor: pointer; touch-action: manipulation }
+button:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px }
+h1,h2,h3,p { margin: 0 }
+svg { flex-shrink: 0; display: block; pointer-events: none }
+.icon { width: 1.24em; height: 1.24em }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.wrap { width: min(100% - var(--side) * 2, 1480px); margin: auto }
+.mast {
+  position: relative;
+  background: linear-gradient(114deg, #1d2024, #141519 52%, #201e29);
+  border-bottom: 1px solid #3c3b46;
+}
+.streaks { position: absolute; height: 100%; width: min(60%, 860px); right: 0; top: 0 }
+.banner {
+  min-height: var(--top);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: clamp(6px, 1.2vh, 14px) 0;
+}
+.details {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  grid-column: 1/-1;
+  color: #ceced7;
+  font: bold 13px/1 Arial, sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.details i { width: 4px; height: 4px; background: #807c8c; transform: rotate(45deg) }
+.brand { color: var(--lime); width: clamp(33px, 4vh, 47px); aspect-ratio: 4/3 }
+h1, h2, .tab, .team-name {
+  font: 800 1em/1 var(--headline);
+  font-synthesis: none;
+  text-transform: uppercase;
+}
+h1 {
+  width: fit-content;
+  font-size: clamp(54px, min(7.75vw, 8.6vh), 100px);
+  line-height: 1;
+  letter-spacing: -.014em;
+  transform: skewX(-9deg);
+  transform-origin: left bottom;
+  padding-right: .07em;
+}
+em { color: var(--lime); font-style: inherit }
+.action, .plain, .square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  font-weight: 700;
+}
+.action {
+  color: #141810;
+  background: var(--lime);
+  min-height: 50px;
+  padding: 0 26px;
+  font-size: 17px;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);
+}
+.action:focus-visible { box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px #17191c }
+.action:hover { background: #e2ff87 }
+.action:active { background: #bae534 }
+.plain { height: 46px; padding: 0 20px; color: #cbc9d4 }
+.plain:hover, .square:hover { color: white; background: #35353e }
+.square { width: 40px; height: 40px; color: #c3c0cf; flex: none }
+
+#switcher { display: none }
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  padding-top: var(--space);
+}
+.heading {
+  height: var(--heading);
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-size: clamp(23px, 2.55vw, 34px);
+  letter-spacing: .025em;
+  padding-left: 4px;
+}
+.heading b, .heading span { transform: skewX(-9deg) }
+.heading b {
+  display: grid;
+  place-items: center;
+  color: #101115;
+  background: var(--lilac);
+  height: 1.6em;
+  width: 2em;
+  font-weight: inherit;
+  font-size: .73em;
+  letter-spacing: .01em;
+}
+.round:first-child .heading b { background: var(--lime) }
+.heading::after {
+  content: "";
+  flex: 1;
+  height: 14px;
+  margin-left: .1em;
+  background: repeating-linear-gradient(-60deg, #4a4956 0 2px, transparent 2px 6px);
+  mask-image: linear-gradient(90deg, #fff, #ffffff35);
+}
+.games {
+  display: grid;
+  height: clamp(calc(8 * var(--row) + 188px), 100svh - var(--top) - var(--space) - var(--heading) - 24px, 942px);
+  grid-template-rows: repeat(var(--count), minmax(0, 1fr));
+  padding-top: 21px;
+}
+.cell { position: relative; display: flex; align-items: center; min-width: 0 }
+.match { width: 100%; position: relative; min-width: 0 }
+.match-id {
+  color: #abaaba;
+  font: 700 13px/1 Arial, sans-serif;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  letter-spacing: .09em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.match-id::before {
+  content: "";
+  height: 11px;
+  width: 12px;
+  margin-left: 2px;
+  transform: skewX(-23deg);
+  background: repeating-linear-gradient(90deg, #888796 0 3px, transparent 3px 5px);
+}
+.rows {
+  position: relative;
+  background: #42434d;
+  padding: 1px;
+  clip-path: var(--shape);
+}
+.row {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  min-width: 0;
+  background: #1b1c22;
+}
+.row:first-child { clip-path: var(--shape) }
+.row + .row { border-top: 1px solid #383a43 }
+.team {
+  border-left: 4px solid var(--color);
+  background: linear-gradient(107deg, color-mix(in srgb, var(--color) 12%, #202127) 0%, #23242b 45%, #202127);
+}
+.edit-row, .editing, .waiting {
+  display: flex;
+  gap: clamp(10px, 1.4vw, 22px);
+  align-items: center;
+  padding: 0 clamp(12px, 1.55vw, 22px);
+}
+.edit-row {
+  height: 100%;
+  width: 100%;
+  text-align: left;
+  transition: background .12s;
+}
+.edit-row:focus-visible { outline-offset: -3px }
+.edit-row:hover { background: #ffffff0b }
+.edit-row .icon { width: 17px; height: 17px; color: #8e8f9e; margin-left: auto }
+.edit-row:hover .icon, .edit-row:focus-visible .icon { color: var(--lime) }
+.crest { height: min(4.4vw, var(--row) * .75); aspect-ratio: 1; width: auto }
+.team-name {
+  font-size: clamp(22px, min(2.64vw, var(--row) * .48), 34px);
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.06;
+}
+.team-name.long { font-size: min(2vw, var(--row) * .39); letter-spacing: .015em }
+.team-name.longer { font-size: min(1.48vw, var(--row) * .32) }
+.waiting {
+  color: #aaa9bb;
+  font-size: clamp(16px, 1.78vw, 22px);
+  font-weight: 600;
+  letter-spacing: .005em;
+}
+.waiting .crest { color: #807d93; height: min(3.35vw, var(--row) * .59) }
+.round:last-child .rows {
+  background: linear-gradient(110deg, #dcff78, #839445);
+  box-shadow: 0 0 24px #ceff360c;
+}
+.round:last-child .waiting { background: #21212a; color: #c0bece }
+.trophy {
+  width: 100%;
+  height: min(20.3vh, 22vw, 250px);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  background: radial-gradient(ellipse closest-side, #866ce035, transparent);
+}
+.link {
+  position: absolute;
+  width: var(--gap);
+  left: 100%;
+  top: 50%;
+  height: calc(50% - var(--row) * .5);
+  color: var(--wire);
+}
+.cell:nth-child(even) .link { top: auto; bottom: 50%; transform: scaleY(-1) }
+.link::before, .link::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  width: calc(50% + 1px);
+  background: currentColor;
+}
+.link::before { top: -1px }
+.link::after { left: calc(50% - 1px); bottom: -1px }
+.elbow { position: absolute; width: 2px; height: 100%; background: currentColor; left: calc(50% - 1px) }
+.elbow::after {
+  content: "";
+  position: absolute;
+  right: calc(1px - var(--gap) * .5);
+  bottom: -3px;
+  width: 6px;
+  height: 6px;
+  background: #a9a0c5;
+}
+.name-field {
+  height: 42px;
+  width: 100%;
+  padding: 0 12px;
+  color: var(--white);
+  background: #141519;
+  font-size: 17px;
+  border: 1px solid #4d4e5e;
+}
+.name-field:focus { outline: 2px solid var(--lime); outline-offset: -2px }
+.name-field::selection { color: #141519; background-color: var(--lilac) }
+.name-field[aria-invalid] { outline: 2px solid #ff8069; outline-offset: -2px }
+.editing { gap: 8px; padding: 0 10px }
+.editing .crest { width: 34px }
+.editing .name-field { font-weight: 600; padding: 0 8px }
+.confirm, .confirm:hover { background: var(--lime); color: #111 }
+dialog {
+  width: min(480px, 100% - 28px);
+  padding: 0;
+  color: var(--white);
+  background: #202127;
+  border: 1px solid #494950;
+  border-top: 4px solid var(--lime);
+  max-height: 94svh;
+}
+dialog::backdrop { background: #07070bd6; backdrop-filter: blur(5px) }
+body:has(dialog[open]) { overflow: hidden }
+#team-form { padding: clamp(15px, 3vw, 30px) }
+.dialog-head, .dialog-actions, .field { display: flex; align-items: center; gap: 12px }
+.dialog-head { justify-content: space-between; margin-bottom: 22px }
+.dialog-head h2 { font-size: 36px; transform: skew(-9deg); padding-left: 3px }
+.field + .field { margin-top: 10px }
+.field:nth-child(2n+3) { border-top: 1px solid #40404b; padding-top: 10px }
+.field .crest { width: 39px; height: 39px }
+.error { color: #ff9986; margin-top: 12px }
+.error:empty { display: none }
+.dialog-actions { justify-content: flex-end; margin-top: 24px }
+@media (max-width: 800px) {
+  :root { --side: clamp(14px, 4vw, 28px); --row: clamp(56px, 7.1svh, 70px); --top: auto }
+  .wrap { max-width: 550px }
+  .banner { grid-template-columns: minmax(0,1fr) auto; gap: 14px 0; padding: 20px 0 }
+  .details { font-size: clamp(9px, 2.5vw, 12px); letter-spacing: .07em; gap: 2.1vw }
+  .brand { width: 28px }
+  .streaks { width: 47%; opacity: .72 }
+  h1 { font-size: clamp(26px, 7.7vw, 50px) }
+  .banner .action { min-height: 42px; font-size: 14px; padding: 0 12px; gap: 6px }
+  #switcher { display: flex; justify-content: space-between; gap: 6px; margin: 15px 0 6px }
+  .tab {
+    background: #23242c;
+    color: #c5c6cf;
+    font-size: clamp(16px, 4.9vw, 24px);
+    height: 46px;
+    flex: auto;
+    letter-spacing: .025em;
+  }
+  .tab[aria-pressed=true] { color: #111; background: var(--lime) }
+  #board { display: block; padding: 0 0 12px }
+  .link, .heading, .round:not(.active) { display: none }
+  .games { height: auto; padding: 0; gap: 0 }
+  .cell { padding: 34px 0 4px }
+  .round:last-child .cell { padding-top: 235px }
+  .trophy { height: 215px }
+  .crest { height: calc(var(--row) * .75) }
+  .edit-row, .waiting { gap: 15px; padding: 0 17px }
+  .team-name { font-size: 26px }
+  .team-name.long { font-size: 21px }
+  .team-name.longer { font-size: 17px }
+  .waiting { font-size: 19px }
+  .waiting .crest { height: 34px }
+}
+@media (max-width: 360px) {
+  .banner .action .icon { display: none }
+  .dialog-actions .action { padding: 0 14px }
+}
+@media (min-width: 801px) and (max-height: 780px) {
+  :root { --top: 112px; --space: 12px; --row: clamp(46px, 6.8vh, 53px); --heading: 30px }
+  .heading { font-size: 22px }
+  h1 { font-size: 55px }
+  .match-id { font-size: 12px; bottom: calc(100% + 6px) }
+  .waiting { font-size: clamp(16px, 1.65vw, 18px) }
+  .games { height: max(532px, 100svh - 167px); padding-top: 15px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+
+[hidden] { display: none !important }
+button:disabled { opacity: .35; cursor: default }
+.details strong {
+  margin-left: -9px;
+  color: var(--white);
+  font: 800 24px/1 var(--headline);
+  font-synthesis: none;
+  transform: skewX(-9deg);
+  letter-spacing: .035em;
+}
+#bye-count { color: var(--lime); letter-spacing: .08em }
+.banner { grid-template-columns: minmax(0, 1fr) auto }
+h1 { white-space: nowrap; overflow-wrap: anywhere }
+h1.wrap-title { white-space: normal; max-width: calc(100% - 15px); line-height: 1.15 }
+#board { grid-template-columns: repeat(var(--rounds), minmax(0, 1fr)) }
+.number-crest {
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 800 1.25em/1 var(--headline);
+  font-synthesis: none;
+  background: var(--color);
+  color: var(--night);
+  clip-path: polygon(8% 12%,50% 0,92% 12%,85% 72%,50% 100%,15% 72%);
+}
+div.edit-row:hover { background: transparent }
+.seed {
+  font: bold 13px/1 Arial, sans-serif;
+  color: var(--lilac);
+  margin-left: -.3em;
+  margin-right: -.45em;
+}
+.bye {
+  gap: 12px;
+  padding: 0 15px;
+  background: repeating-linear-gradient(-50deg, #ceff3607 0 2px, transparent 2px 8px),#202222;
+  font-size: clamp(14px,1.52vw,20px);
+  font-weight: 600;
+  color: #d3dac3;
+}
+.bye b, .direct b {
+  text-transform: uppercase;
+  padding: 4px 7px;
+  font: bold .85em/1 Arial, sans-serif;
+  background: var(--lime);
+  color: #161a0e;
+  transform: skewX(-8deg);
+}
+.auto .link { color: var(--lime) }
+.auto .elbow::after { background: var(--lime) }
+#notice {
+  position: fixed;
+  bottom: 20px;
+  width: max-content;
+  max-width: 90vw;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #18120e;
+  padding: 14px 28px;
+  background: #ff9a87;
+  font-weight: 700;
+}
+[data-rounds="1"] { max-width: 420px }
+[data-rounds="1"] .heading { justify-content:center }
+[data-rounds="1"] .heading::after, [data-rounds="1"] #switcher { display: none }
+[data-rounds="1"] .games { padding-top: min(20vh, 160px) }
+[data-rounds="2"] { max-width: 820px }
+[data-rounds="2"] .games { max-height: 700px }
+.large #switcher { display: flex; padding-top: 20px; gap: 7px }
+.large .tab {
+  background: #24252b;
+  color: #ceced7;
+  font-size: clamp(16px,1.6vw,23px);
+  padding: 12px;
+  flex: auto;
+  letter-spacing: .025em;
+}
+.large .tab[aria-pressed=true] { background: var(--lime); color: #121311 }
+.large #viewport {
+  overflow: auto;
+  scrollbar-color: #67647c #15161a;
+  max-height: max(410px, 100svh - var(--top) - 98px);
+  margin-top: 12px;
+}
+.large #board { padding: 0; --gap: 42px; --row: 49px }
+.large #board:not(.single) { grid-template-columns: repeat(var(--rounds), minmax(218px, 1fr)) }
+.large .games { height: calc(var(--count) * 143px); padding-top: 20px }
+.large #board:not(.single) .games { height: 1144px }
+.large[data-rounds="5"] #board:not(.single) .games { height: 2288px }
+.large .heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--night);
+  font-size: 23px;
+  height: 46px;
+}
+.large .team-name:not(.long) { font-size: 22px }
+.large .team-name.long { font-size: 16px }
+.large .team-name.longer { font-size: 13px }
+.large .waiting, .large .bye { font-size: 16px }
+.large .edit-row, .large .waiting { gap: 10px; padding: 0 12px }
+.large .seed { font-size: 11px }
+.large #board.single { display: block; max-width: 480px; margin: auto }
+.large #board.single .team-name:not(.long) { font-size: 24px }
+.single .link, .single .round:not(.active) { display:none }
+.large .single .games { min-height: 360px }
+.large .single .round:last-child .games { padding-top: 230px }
+.large .single .trophy { height: 208px }
+
+#roster { width: min(926px, 100% - 36px); max-height: 96svh; overflow: auto }
+#team-form { padding: 0; display: flex; flex-direction: column; max-height: max(490px, 95svh) }
+.dialog-head { margin: 0; padding: 26px 28px 20px }
+.event-field {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 22px;
+  padding: 0 28px 23px;
+  font-weight: 600;
+  color: #d7d6e0;
+}
+.event-field .name-field { font-size: 19px }
+.setup-nav { display: none }
+.setup-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  border-block: 1px solid #40404b;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.setup-body section { padding: 20px 26px; display: flex; flex-direction: column; min-height: 0 }
+#draw-panel { background: #191a20; border-left: 1px solid #40404b }
+.panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; min-height: 36px }
+.panel-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 25px;
+  letter-spacing: .02em;
+  transform: skewX(-8deg);
+  margin-left: 3px;
+}
+#capacity, #preview-label {
+  color: #b6b5c3;
+  font: bold 12px/1.25 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+#capacity { transform: skewX(8deg) }
+#preview-label.pending { color: var(--lime) }
+#roster-list { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+#fields, #bulk, #preview {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #737185 #1c1c23;
+  overscroll-behavior: contain;
+}
+.field { gap: 10px; min-height: 46px }
+.field + .field, .field:nth-child(2n+3) { border: 0; margin-top: 6px; padding: 0 }
+.field .crest { height: 34px; width: 34px }
+.field .order { color: #bab7ca; font-weight: 700; font-size: 14px; width: 18px; text-align: center; flex: none }
+.field .name-field { height: 40px; padding: 0 10px }
+.moves { display: flex; flex: none; gap: 1px }
+.field .square { width: 30px; height: 36px; color: #bdbbcb }
+.field > .square:hover:enabled { color: #ff8e88 }
+.moves button:nth-child(2) svg { transform: rotate(180deg) }
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--lilac);
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 36px;
+  padding: 0 4px;
+}
+.text-btn:hover:enabled { color: var(--white) }
+.list-tools { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px }
+#restore-team {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--lime);
+  max-width: 60%;
+}
+#bulk { font-size: 15px; color: #cecdda }
+#bulk-names {
+  display: block;
+  margin-top: 12px;
+  padding: 12px;
+  width: 100%;
+  resize: vertical;
+  font: 17px/1.5 "Segoe UI", Arial, sans-serif;
+  background: #141519;
+  color: white;
+  border: 1px solid #626371;
+  border-radius: 0;
+}
+#bulk-names:focus { outline: 2px solid var(--lime); outline-offset: -2px }
+#modes, .setup-nav { background: #101115; padding: 4px; gap: 4px }
+#modes { display: flex }
+#modes button, .setup-nav button {
+  flex: 1;
+  color: #bbbaca;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 38px;
+}
+#modes button[aria-pressed=true], .setup-nav button[aria-pressed=true] { background: var(--lilac); color: #14141b }
+.method { display: flex; gap: 12px; min-height: 65px; align-items:center; justify-content: space-between; color: #bbbaca; font-size: 15px }
+#shuffle { flex: none; color: var(--lime) }
+#preview { display: flex; flex-direction: column; gap: 8px }
+.pair {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  flex: none;
+  align-items: stretch;
+  background: #22232b;
+  border: 1px solid #3a3b46;
+}
+.pair-code { display: grid; place-items: center; background: #2a2b34; font-size: 14px; color: var(--lilac); font-weight: 700; grid-row: span 2 }
+.entry { display: flex; align-items: center; padding: 6px 12px; gap: 10px; font-size: 16px; font-weight: 600; min-height: 40px }
+.entry .crest { height: 27px; width: 27px; font-size: 16px }
+.entry-name { text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.entry + .entry { border-top: 1px solid #373741 }
+.entry.direct { font-size: 14px; color: #d4d7c8 }
+.rank { min-width: 25px; color: var(--lilac); font-size: 13px }
+#team-error { margin: 12px 26px 0; font-weight: 600 }
+.dialog-actions { margin: 0; padding: 20px 26px }
+#draw-summary { margin-right: auto; font-size: 16px; font-weight: 600; color: #dedde7 }
+
+@media (min-width: 801px) and (max-width: 1000px) {
+  .setup-body section { padding: 15px }
+  .field { gap: 6px }
+  .field .square { width: 27px }
+  .edit-row { gap: 9px; padding: 0 11px }
+}
+@media (max-width: 800px) {
+  .details .format { display: none }
+  .details strong { font-size: clamp(16px,4vw,20px); margin-left: -.2em }
+  .large #switcher { padding: 0; gap: 5px }
+  .large .tab { font-size: 18px; padding: 4px }
+  #round-all { display: none }
+  .large #viewport { overflow: visible; max-height: none; margin-top: 0 }
+  .large .single .games, .large #board:not(.single) .games, .large[data-rounds="5"] #board:not(.single) .games,
+  [data-rounds="1"] .games { height: auto; padding-top: 0; min-height: 0 }
+  .large .single .round:last-child .games { padding-top: 0 }
+  [data-rounds="2"] .games { max-height: none }
+  .large #board { --row: 54px }
+  .number-crest { width: 40px }
+  #roster { width: min(520px, 100% - 16px) }
+  #team-form { height: min(850px, 95svh); min-height: 460px }
+  .dialog-head { padding: 12px 14px 8px }
+  .dialog-head h2 { font-size: clamp(22px,6.6vw,32px) }
+  .event-field { display: block; font-size: 14px; padding: 0 14px 12px }
+  .event-field .name-field { display: block; margin-top: 4px; font-size: 16px }
+  .setup-nav { display: flex; margin: 0 14px 8px }
+  .setup-body { display: flex; flex-direction: column; border-top:0 }
+  .setup-body section { padding: 0 14px 12px; flex: 1 }
+  #draw-panel { border:0; background: transparent }
+  #roster:not(.show-draw) #draw-panel, .show-draw #participants { display: none }
+  .panel-title { margin-bottom: 4px }
+  .panel-title h2 { font-size: 21px }
+  #preview-label { font-size: 11px }
+  .field { gap: 4px }
+  .field .square { width: 31px; height: 40px }
+  .field .crest { width: 29px; height: 29px }
+  .field .name-field { font-size: 16px }
+  .dialog-actions { padding: 10px 14px; gap: 8px }
+  .dialog-actions .action { padding: 0 16px; min-height: 44px; font-size: 15px }
+  .dialog-actions .plain { padding: 0 8px; font-size: 15px }
+  #draw-summary { max-width: 118px; font-size: 13px }
+  #team-error { margin: 10px 14px 0; font-size: 14px }
+}
+@media (max-height: 690px) {
+  .dialog-head { padding-block: 8px }
+  .event-field { padding-bottom: 8px }
+  .dialog-actions { padding-block: 8px }
+  .method { min-height: 55px; font-size: 14px }
+  .field { min-height: 40px }
+}
+@media (max-width: 360px) {
+  .details { gap: 5px; letter-spacing: .04em }
+  .field .crest { display: none }
+  .dialog-actions { gap: 4px; padding: 9px }
+  #draw-summary { max-width: 78px; font-size: 12px }
+  #modes button { font-size: 14px }
+}
+
+  /* Score columns stay aligned with the two participant rows. */
+.match { --score-width: clamp(44px, 4.75vw, 64px) }
+.match-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  width: 100%;
+  bottom: calc(100% + 5px);
+  height: 20px;
+}
+.match-id { position: static }
+.match-state, .score-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #a7a5b8;
+  font: bold 12px/1 Arial, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.match-state .icon { width: 15px; height: 15px }
+.auto .match-state { color: var(--lime) }
+.match:has(.trophy) .trophy { bottom: calc(100% + 25px) }
+.open-score {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: var(--score-width);
+  height: calc(100% - 2px);
+  color: var(--lime);
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: center;
+}
+.match[data-status=ready] .team:not(.editing) { padding-right: var(--score-width) }
+.match[data-status=ready] .team, .match[data-status=finished] .team { position: relative }
+.match:has(.editing) .open-score { visibility: hidden }
+.score-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  color: var(--lime);
+  height: 20px;
+  white-space: nowrap;
+}
+.score-unit {
+  width: var(--score-width);
+  height: 100%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #14151b;
+  font: 800 clamp(22px, 2.6vw, 36px)/1 var(--headline);
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid #44454e;
+}
+.score-unit[data-digits="3"] { font-size: 21px }
+.score-unit[data-digits="4"] { font-size: 17px }
+.open-score .score-unit {
+  height: 50%;
+  background: #282d24;
+  border-color: #505639;
+  font-size: 22px;
+}
+.open-score .score-unit:nth-child(2) { clip-path: var(--shape); border-bottom: 1px solid #444540 }
+.open-score:hover .score-unit, .open-score:focus-visible .score-unit { background: var(--lime); color: var(--night) }
+.open-score:hover .score-label { color: white }
+.open-score:focus-visible { outline-offset: 0 }
+.match:has(.open-score:hover) .rows { background: var(--lime) }
+.match:is([data-status=ready], [data-status=finished]) .edit-row {
+  min-width: 0;
+  padding-inline: clamp(8px,1vw,16px);
+  gap: clamp(7px, 1vw, 14px);
+}
+.match:is([data-status=ready], [data-status=finished]) .edit-row .icon { width: 15px; height: 15px }
+.match .won { background: linear-gradient(110deg, #303f24, #222b23); border-left-color: var(--lime) }
+.won .score-unit { background: var(--lime); color: #151812 }
+.lost .edit-row { opacity: .63 }
+.lost .edit-row:hover, .lost .edit-row:focus-visible { opacity: 1 }
+.lost .score-unit { color: #b6b5c4 }
+.champion {
+  position:absolute;
+  top: calc(100% + 10px);
+  background: var(--lime);
+  color: var(--night);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
+}
+.champion span { font: bold 12px/1 Arial, sans-serif; text-transform: uppercase; letter-spacing: .07em }
+.champion strong {
+  text-transform: uppercase;
+  font: 800 24px/1.1 var(--headline);
+  font-synthesis: none;
+  transform: skewX(-8deg);
+  overflow-wrap: anywhere;
+}
+.large .match { --score-width: 38px }
+.large .match .edit-row { gap: 6px; padding-inline: 8px }
+.large .match .edit-row .crest { height: 30px }
+.large .match .edit-row .icon { width: 12px; height: 12px }
+.large .match .team-name { font-size: 18px }
+.large .match .team-name.long { font-size: 14px }
+.large .match .team-name.longer { font-size: 12px }
+.large .score-unit[data-digits="4"] { font-size: 14px }
+.large .champion { display: grid; gap: 6px }
+.large .single .round:last-child .games { padding-top: 245px; margin-bottom: 135px }
+@media (min-width:801px) and (max-width:1000px) {
+  .match .edit-row .crest { height: 30px }
+  .match .edit-row .icon { width: 12px }
+  .match .team-name { font-size: 18px }
+  .match .team-name.long { font-size: 14px }
+  .match .team-name.longer { font-size: 12px }
+  .match .edit-row { gap: 6px }
+}
+@media (min-width:801px) and (max-height:780px) {
+  .match-meta { bottom: calc(100% + 2px) }
+  .score-label { bottom: calc(100% + 3px) }
+}
+@media (max-width:800px) {
+  .round:last-child .cell { padding-top: 253px; margin-bottom: 120px }
+  .large .single .round:last-child .games { padding-top: 0; margin-bottom: 0 }
+  .match { --score-width: 51px }
+  .match .edit-row { padding-inline: 13px; gap: 12px }
+  .score-label { height: 25px; padding-top: 5px }
+}
+/* Result entry */
+#redraw-warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffcd91;
+  margin: 12px 25px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+#allow-redraw { width: 20px; height: 20px; flex: none; accent-color: var(--lime) }
+#scorer { width: min(568px, 100% - 22px); max-height: 95svh }
+#score-form { padding: clamp(16px,2.4vw,27px) }
+#scorer .dialog-head { padding: 0 0 22px; align-items: start }
+#score-heading { font-size: 38px }
+.score-round {
+  color: var(--lime);
+  font: 700 13px/1.2 Arial, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.score-modes { display: flex; padding: 4px; background: #101115; gap: 4px }
+.score-modes button, .take-win {
+  flex: 1;
+  font-weight: 700;
+  color: #bbbaca;
+  min-height: 40px;
+}
+.score-modes button[aria-pressed=true], .take-win[aria-pressed=true] {
+  background: var(--lilac);
+  color: #16161b;
+}
+#score-fields { display: grid; gap: 3px; margin: 20px 0 15px }
+.score-team {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--color) 12%, #202127), #2a2a33 39%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 10px;
+  border-left: 4px solid var(--color);
+}
+.score-team .crest { width: 45px; height: 45px }
+.score-team .team-name { font-size: 28px; display: block }
+.score-team .team-name.long { font-size: 21px }
+.score-team .team-name.longer { font-size: 17px }
+.score-team.leading { background: linear-gradient(110deg,#3b472d,#292d25); border-left-color: var(--lime) }
+.leading .score-input { color: var(--lime) }
+.stepper, .take-win {
+  display: flex;
+  margin-left:auto;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  justify-content: center;
+}
+.step { width: 44px; height: 48px; background: #41414e; font-weight: 600; font-size: 24px }
+.score-input {
+  width: 76px;
+  height: 48px;
+  text-align: center;
+  background: #101115;
+  font: 800 29px/1 var(--headline);
+  font-synthesis: none;
+}
+.score-input:focus { outline: 2px solid var(--lilac); outline-offset: -2px }
+.score-input[aria-invalid=true] { outline: 2px solid #fc9d87; outline-offset: -2px }
+.take-win { width: 120px; height: 46px; background: #383845; gap: 8px }
+.take-win[aria-pressed=false] .icon { display: none }
+.take-win[aria-pressed=true] { background: var(--lime) }
+#quick-scores { display: grid; grid-template-columns: repeat(8,1fr); gap: 6px }
+.quick { min-height: 42px; font-size: 17px; font-weight: 700; background: #34343f }
+.quick:hover, .step:hover, .take-win:hover { background: #515161; color:white }
+.quick[aria-pressed=true], .take-win[aria-pressed=true] { color: var(--night); background: var(--lime) }
+.result-strip { margin: 22px 0 0; color: #cfccd8; font-weight: 600; overflow-wrap: anywhere }
+.result-strip.valid { color: var(--lime) }
+.result-strip.error { color: #ff9783 }
+#scorer .dialog-actions { margin-top: 20px; border-top: 1px solid #42434d; padding: 20px 0 0 }
+@media (max-width: 540px) {
+  #score-heading { font-size: 32px }
+  #quick-scores { grid-template-columns: repeat(4,1fr) }
+  .score-team { gap: 8px; padding: 12px 6px }
+  .score-team .crest { width: 32px; height: 32px }
+  .score-team .team-name { font-size: 21px }
+  .score-team .team-name.long, .score-team .team-name.longer { font-size: 16px }
+  .stepper { gap: 2px }
+  .step { width: 38px; height: 45px }
+  .score-input { width: 55px; height: 45px; font-size: 22px }
+  #scorer .dialog-actions { margin-top: 15px; padding-top: 15px }
+}
+@media (max-width: 350px) {
+  .score-team .crest { display:none }
+  .step { width: 34px }
+  .stepper { gap: 1px }
+  #score-form { padding: 12px }
+}
+
+/* Corrections and history */
+#banner-tools, .history, .history button { display: flex; align-items: center }
+#banner-tools { gap: 13px }
+.history {
+  border: 1px solid #585765;
+  background: #1a1b22;
+  height: 50px;
+}
+.history button {
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  height: 100%;
+  padding: 0 15px;
+}
+.history button + button { border-left: 1px solid #585765 }
+.history .icon { width: 19px; height: 19px; margin-top: -3px }
+.history button:enabled:hover { color: var(--lime); background: #302f39 }
+.history button:disabled { opacity: .53 }
+#redo .icon { transform: scaleX(-1) }
+.correct-score .score-label .icon { width: 13px; height: 13px }
+.correct-score:hover, .correct-score:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--white);
+  background: #ffffff10;
+}
+.correct-score:hover .score-label { text-decoration: underline; text-underline-offset: 3px }
+.score-modes #clear-result { color: #ffb59e }
+.score-modes #clear-result[aria-pressed=true],
+.is-clearing #confirm-score { background: #ffac92; color: #201513 }
+.is-clearing #confirm-score:hover { background: #ffccbb }
+.result-strip.clearing { color: #ffb59e }
+.score-team .score-unit { margin-left: auto; height: 48px; min-width: 64px; color: #dbdbea; border: 0 }
+#impact {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--lilac);
+  background: #17181d;
+  overflow-wrap: anywhere;
+}
+#impact.warning { border-color: #ffac92 }
+.change-pair {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 58px 1fr auto;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.change-pair + .change-pair { padding-top: 8px; border-top: 1px solid #363640; margin-top: 8px }
+.change-pair b { color: var(--lilac); font-size: 14px }
+.change-pair strong { color: #ffb59e; font-size: 14px }
+#impact p { color: #cfccd8; font-size: 15px }
+.change-pair + p { padding-top: 12px }
+#allow-redraw:checked + span { color: var(--white) }
+@media (min-width:801px) and (max-width: 1030px) {
+  .history button span { display: none }
+  .history button { width: 48px; padding: 0 }
+  #banner-tools { gap: 9px }
+}
+@media (max-width: 800px) {
+  .history { position: absolute; top: 10px; right: 0; height: 40px }
+  .history button { width: 43px; padding: 0 }
+  .history button span, .details .match-dot, #match-count { display:none }
+  .history .icon { width: 17px; height: 17px }
+  .details { padding-right: 90px; gap: 7px }
+  .details strong { margin-left: -3px }
+  .score-modes button { font-size: 14px }
+  .change-pair { font-size: 14px; grid-template-columns: 43px 1fr auto; gap: 5px }
+  .change-pair b, .change-pair strong { font-size: 12px }
+  #impact { padding: 10px }
+  #impact p { font-size: 14px }
+}
+@media (max-width: 365px) {
+  .details { gap: 5px; font-size: 9px; letter-spacing: 0 }
+  .history button { width: 37px }
+  .details { padding-right: 78px }
+  #bye-count { letter-spacing: 0 }
+  .score-modes button { font-size: 13px }
+}
+
+  /* Setup and medal matches */
+.settings { display:flex; align-items:center; gap:24px; padding: 0 28px 23px }
+.settings .event-field { flex: 1; min-width: 0; padding: 0 }
+#bronze-option {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:40px;
+  font-weight:600;
+  color:#e4e3ed;
+  cursor:pointer;
+}
+#bronze-option:has(:disabled) { color:var(--muted); cursor:default }
+#bronze-hint { position:absolute; top:34px; left:54px; font-size:12px }
+#third-place {
+  appearance:none;
+  width:44px;
+  height:24px;
+  background:#464750;
+  border:1px solid #676875;
+  padding:3px;
+  cursor:inherit;
+}
+#third-place::before { content:""; display:block; height:16px; width:16px; background:#dddde4 }
+#third-place:checked { background:var(--lime); border-color:var(--lime) }
+#third-place:checked::before { background:#151615; transform:translateX(20px) }
+#third-place:focus-visible { outline:2px solid white; outline-offset:3px }
+.has-bronze .games { position:relative }
+.bronze-match { position:absolute; left:0; width:100%; top:calc(50% + var(--row) + 116px) }
+.bronze-match .match-id { color:#ffb684; text-transform:uppercase }
+.bronze-match .match-id::before { background:repeating-linear-gradient(90deg, #ed995b 0 3px, transparent 3px 5px) }
+.round:last-child .bronze-match .rows { background:linear-gradient(105deg,#ffba8d,#835841) }
+.bronze-match .won .score-unit { background:#ffb684 }
+.bronze-match .won { border-left-color:#ffb684; background:linear-gradient(110deg,#453125,#252324) }
+.bronze-match .correct-score .score-label { color:#ffb684 }
+@media (min-width:801px) {
+  .large .single .round:last-child .games:has(.bronze-match) {
+    height:auto;
+    display:block;
+    padding-top:274px;
+    margin-bottom:16px;
+  }
+  .large .single .round:last-child .games:has(.bronze-match) .cell:first-child { margin-bottom:112px }
+  .large .single .bronze-match { position:static }
+}
+#podium {
+  display:flex;
+  padding: 7px 12px;
+  height:58px;
+  gap:8px;
+  text-align:left;
+  justify-content:space-between;
+}
+#podium:hover { background:#e5ff9b }
+#podium:focus-visible { outline:2px solid white; outline-offset:3px }
+.champion-summary { display:grid; min-width:0 }
+.champion-summary span { font-size:10px; padding-bottom:3px }
+#champion-name { font-size:23px; overflow:hidden; padding-inline:2px; text-overflow:ellipsis; white-space:nowrap }
+.podium-link { display:flex; flex:none; align-items:center; gap:5px; font-size:15px }
+.podium-link .icon { width:17px; transform:rotate(180deg) }
+.change-pair { grid-template-columns:81px 1fr auto }
+@media (max-width:800px) {
+  .settings { display:block; padding:0 14px 6px }
+  #bronze-option { font-size:15px; margin-top:4px }
+  #bronze-hint { position:static; margin-left:auto }
+  .round:last-child .games:has(.bronze-match) { display:block }
+  .round:last-child .games:has(.bronze-match) .cell:first-child { margin-bottom:72px }
+  .round:last-child .bronze-match { position:static; padding-top:36px; margin-bottom:16px }
+  .change-pair { grid-template-columns:46px 1fr auto }
+}
+@media (max-height:690px) {
+  .settings { padding-bottom:7px }
+}
+
+/* Audience view */
+#audience {
+  --gold: #ceff36;
+  --gutter: clamp(22px,5vw,110px);
+  position:fixed;
+  inset:0;
+  width:100%;
+  max-width:none;
+  height:100%;
+  max-height:none;
+  padding:0;
+  border:0;
+  color:var(--white);
+  background:#0f1015;
+  overscroll-behavior:contain;
+}
+#audience::backdrop { background:#0f1015; backdrop-filter:none }
+.show {
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  min-height:100svh;
+  background:
+    radial-gradient(ellipse at 50% 30%, #725aa75e, transparent 47%),
+    radial-gradient(#ddddff10 .9px, transparent 1px) 0 0/10px 10px,
+    linear-gradient(#14141b,#111118 55%,#0d0e12);
+}
+.lights {
+  z-index:-1;
+  position:absolute;
+  top:0;
+  width:100%;
+  height:clamp(470px,67svh,940px);
+  opacity:.86;
+  mask-image:linear-gradient(transparent,black 25%,black 60%,transparent);
+}
+.lights svg { height:100%; width:100% }
+.show-bar {
+  z-index:2;
+  display:grid;
+  grid-template-columns:1fr minmax(0, 52%) 1fr;
+  align-items:center;
+  margin:0 var(--gutter);
+  padding:clamp(14px,2.4svh,32px) 0;
+  border-bottom:1px solid #85839a50;
+  gap:20px;
+}
+.wordmark {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font:800 clamp(21px,2.3vw,34px)/1 var(--headline);
+  font-synthesis:none;
+  text-transform:uppercase;
+  transform:skewX(-7deg);
+  letter-spacing:.03em;
+}
+.wordmark .brand { width:1.55em }
+#event-label {
+  text-align:center;
+  color:#e4defa;
+  overflow-wrap:anywhere;
+  font: bold clamp(14px,1.5vw,22px)/1.2 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.15em;
+}
+#back-to-board {
+  display:flex;
+  justify-self:end;
+  align-items:center;
+  gap:9px;
+  font-weight:600;
+  min-height:42px;
+  padding:0 14px;
+  border:1px solid #656374;
+  background:#171820c9;
+  white-space:nowrap;
+}
+#back-to-board:hover { background:#333340 }
+.show-inner {
+  width:min(calc(100% - 2 * var(--gutter)),1440px);
+  margin:0 auto;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  align-items:center;
+  gap:clamp(20px,3.8svh,48px);
+  padding:clamp(10px,2svh,28px) 0 clamp(26px,5.5svh,72px);
+}
+.reveal { display:flex; flex-direction:column; align-items:center; width:100%; position:relative }
+.big-cup {
+  width:auto;
+  height:clamp(155px,26.8svh,380px);
+  max-width:100%;
+  filter:drop-shadow(0 10px 32px #ab93ff2e);
+}
+.ribbon {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  transform:skewX(-9deg);
+  color:var(--gold);
+  font:bold clamp(18px,2.2vw,32px)/1 Arial,sans-serif;
+  letter-spacing:.27em;
+  text-indent:.27em;
+  text-transform:uppercase;
+  margin:clamp(5px,.9svh,12px) 0 clamp(10px,1.6svh,24px);
+}
+.ribbon::before,.ribbon::after {
+  content:"";
+  display:block;
+  width:clamp(30px,8vw,130px);
+  height:.58em;
+  background:repeating-linear-gradient(-60deg, currentColor 0 4px,transparent 4px 8px);
+  mask-image:linear-gradient(90deg,#ffffff10, #fff);
+}
+.ribbon::after { transform:scaleX(-1) }
+#champion-title {
+  width:100%;
+  display:flex;
+  gap:clamp(10px,1.7vw,22px);
+  justify-content:center;
+  align-items:center;
+  min-height:clamp(80px,13svh,200px);
+}
+#champion-title .crest {
+  width:clamp(78px,min(13vw,14svh),190px);
+  height:auto;
+  font-size:clamp(40px,6.5vw,86px);
+  filter:drop-shadow(0 6px 6px #0006);
+}
+#winner-name {
+  font-size:clamp(70px,min(13.5vw,14svh),220px);
+  line-height:1;
+  transform:skewX(-9deg);
+  letter-spacing:.012em;
+  text-align:center;
+  overflow-wrap:anywhere;
+  text-shadow:0 .044em 0 #70648f,0 .08em .14em #0007;
+  padding-right:.07em;
+}
+#medals { width:100%; display:flex; justify-content:center; gap:clamp(12px,2vw,34px) }
+.medal {
+  --metal:#d3d5e8;
+  display:flex;
+  align-items:center;
+  gap:clamp(12px,1.6vw,24px);
+  flex:1;
+  max-width:48%;
+  min-width:0;
+  padding:clamp(12px,2.1svh,27px) clamp(12px,2vw,36px);
+  background:linear-gradient(108deg,color-mix(in srgb,var(--metal) 12%,#16171c),#1c1c2480);
+  border-left:5px solid var(--metal);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%);
+}
+.medal.bronze { --metal:#ffb481 }
+.medal-icon {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:1.37em;
+  height:1.37em;
+  color:#191820;
+  background:linear-gradient(140deg,#fff 0%,var(--metal) 40%,color-mix(in srgb,var(--metal),#45414d) 85%);
+  font:800 clamp(28px,3.4vw,48px)/1 var(--headline);
+  font-synthesis:none;
+  clip-path:polygon(50% 0,84% 11%,100% 47%,87% 83%,50% 100%,13% 83%,0 47%,16% 11%);
+}
+.medal .crest {
+  width:clamp(42px,5.4vw,76px);
+  height:auto;
+  color:var(--metal);
+  font-size:26px;
+}
+.medal .number-crest { color:#15151b }
+.medal-place {
+  display:block;
+  font:bold clamp(12px,1.3vw,18px)/1.4 Arial,sans-serif;
+  color:var(--metal);
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+.medal-name {
+  display:block;
+  font:800 clamp(24px,3.3vw,50px)/1.16 var(--headline);
+  font-synthesis:none;
+  transform:skewX(-7deg);
+  letter-spacing:.025em;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+.medal-name.long { font-size:clamp(19px,2vw,33px) }
+#journey { width:100%; margin-top:1.3svh }
+#journey h2 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  font-size:clamp(24px,2.75vw,42px);
+  letter-spacing:.05em;
+  transform:skewX(-8deg);
+}
+#journey h2::before, #journey h2::after { content:""; flex:1; height:1px; background:#494752 }
+#route {
+  margin:clamp(18px,3.7svh,50px) auto 0;
+  padding:0;
+  display:flex;
+  justify-content:center;
+  gap:3.3vw;
+  list-style:none;
+}
+.stop {
+  position:relative;
+  display:grid;
+  align-items:center;
+  grid-template-columns: minmax(0,1fr) auto;
+  flex:1;
+  min-width:0;
+  max-width:450px;
+  gap:10px 8px;
+}
+.stop:not(:first-child)::before {
+  content:"";
+  width:11px;
+  height:11px;
+  border-top:3px solid #757481;
+  border-right:3px solid #757481;
+  position:absolute;
+  top:61%;
+  left:calc(-1.65vw - 9px);
+  transform:rotate(45deg);
+}
+.leg { grid-column:1/-1; color:var(--lilac); font:bold 15px/1.2 Arial,sans-serif; text-transform:uppercase; letter-spacing:.12em }
+.route-game { display:flex; align-items:center; gap:10px; min-width:0 }
+.versus { color:var(--muted); font-weight:700; font-size:15px }
+.route-game .crest { height:auto; width:clamp(36px,4vw,66px); color:var(--lime) }
+.route-game .number-crest { color:var(--night) }
+.opponent, .outcome {
+  font:800 clamp(19px,2.6vw,44px)/1.1 var(--headline);
+  font-synthesis:none;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+.opponent.long { font-size:clamp(15px,1.8vw,28px) }
+.outcome { color:var(--lime); font-size:clamp(23px,3.2vw,52px); white-space:nowrap }
+.outcome.words { font-size:clamp(16px,1.8vw,30px) }
+#route.many .stop { grid-template-columns:1fr }
+#route.many .opponent { font-size:clamp(18px,2vw,32px) }
+#route.many .crest { width:34px }
+#confetti { position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden }
+#confetti i {
+  position:absolute;
+  top:-35px;
+  left:var(--x);
+  width:9px;
+  height:20px;
+  background:var(--lime);
+  animation:paper var(--time) var(--delay) ease-in both;
+}
+#confetti i:nth-child(3n) { background:var(--lilac); height:13px }
+#confetti i:nth-child(4n) { background:#fff; width:6px; height:12px }
+@keyframes paper {
+  from { transform:translate(0,0) rotate(25deg) }
+  65% { opacity:.9 }
+  to { transform:translate(var(--drift),107vh) rotate(var(--turn)) rotateY(760deg); opacity:0 }
+}
+@keyframes lift {
+  from { opacity:.05; transform:translateY(16px) scale(.92) }
+  to { opacity:1; transform:none }
+}
+#audience[open] .big-cup { animation:lift .48s cubic-bezier(.16,.76,.35,1.3) }
+#audience[open] #champion-title { animation:lift .45s .13s ease-out backwards }
+@media (max-width:800px) {
+  #audience { --gutter:4.5vw }
+  .show-bar { grid-template-columns:1fr auto; gap:15px; padding:13px 0 }
+  #back-to-board { grid-row:1; grid-column:2; font-size:14px; padding:0 9px; gap:6px }
+  #event-label { grid-column:1/-1; letter-spacing:.11em }
+  .show-inner { gap:25px; padding-top:8px }
+  .lights { height:460px }
+  .big-cup { height:clamp(138px,21svh,210px) }
+  .ribbon { font-size:16px; gap:8px; margin-top:3px }
+  #champion-title { min-height:66px }
+  #champion-title .crest { width:clamp(53px,14vw,85px); font-size:27px }
+  #winner-name { font-size:clamp(53px,16vw,86px) }
+  .medal { padding:12px 9px; gap:8px; border-left-width:3px; flex-wrap:wrap }
+  .medal:only-child { max-width:100% }
+  .medal-name { font-size:22px }
+  .medal-place { font-size:11px }
+  .medal-icon { font-size:23px }
+  .medal .crest { width:34px; font-size:17px }
+  .medal-words { flex:1; min-width:68px }
+  #journey h2 { font-size:22px; gap:14px }
+  #route { flex-direction:column; gap:14px; margin-top:20px }
+  #route .stop, #route.many .stop { grid-template-columns:54px 1fr auto; gap:8px; max-width:none }
+  .stop:not(:first-child)::before { display:none }
+  .leg { font-size:12px; grid-column:auto }
+  .route-game .crest { width:31px }
+  .opponent { font-size:21px }
+  .outcome { font-size:26px }
+  .outcome.words { font-size:18px }
+}
+@media (max-width:390px) {
+  .medal { display:grid; grid-template-columns:32px 1fr; padding:9px 10px }
+  .medal-words { grid-column:1/-1 }
+  .wordmark { font-size:18px; gap:5px }
+  #back-to-board { font-size:13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #audience[open] .big-cup, #audience[open] #champion-title,#confetti i { animation:none }
+  #confetti { display:none }
+}
+
+  #storage-tools { display:flex; align-items:center; gap:13px; margin-left:auto }
+#storage-indicator {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font:600 14px/1 "Segoe UI",Arial,sans-serif;
+  text-transform:none;
+  letter-spacing:0;
+  text-shadow:0 1px 5px #101015, 0 0 10px #101015;
+  color:#e4e6ec;
+}
+#storage-indicator::before { content:""; width:7px; height:7px; background:var(--lime); transform:skewX(-11deg) }
+.unsaved #storage-indicator::before { background:#ff986a }
+#files {
+  min-height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border:1px solid #676477;
+  background:#1b1b22;
+  padding:0 14px;
+  font:700 15px/1 "Segoe UI",Arial,sans-serif;
+  color:var(--white);
+}
+#files:hover { color:var(--lime); background:#32303e }
+.unsaved #files { color:#ffb481 }
+#file-panel { width:min(518px, 100% - 24px); padding:clamp(16px,3vw,28px); overflow-wrap:anywhere }
+#file-panel .dialog-head { padding:0 0 18px }
+#file-panel .dialog-head h2 { font-size:clamp(25px,6.6vw,36px) }
+#file-info {
+  background:#16171c;
+  border-left:3px solid var(--lilac);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  padding:14px 16px;
+}
+#file-title { font-size:19px }
+#file-count { color:var(--lilac); font-weight:600; font-size:15px }
+#storage-info { margin:13px 0 22px; color:#c6c6d3; font-size:15px }
+#storage-info.caution { color:#ffae93 }
+#file-actions { display:grid; gap:10px }
+#file-actions button {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  text-align:left;
+  min-height:74px;
+  background:#2c2d36;
+  padding:12px 17px;
+  border:1px solid #464753;
+}
+#file-actions button:hover { background:#393a44 }
+#file-actions button span { display:grid; gap:3px }
+#file-actions b { font-size:17px }
+#file-actions small { color:#c4c4d1; font-size:14px }
+#file-actions .icon { width:26px; height:26px; color:var(--lilac) }
+#file-actions .icon:last-child { margin-left:auto; width:19px; height:19px }
+#file-actions #export-png { background:var(--lime); color:#131612; border:none; clip-path:var(--shape) }
+#file-actions #export-png:focus-visible { box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 5px #121512 }
+#file-actions #export-png .icon { color:inherit }
+#file-actions #export-png small { color:#2b381a }
+#file-actions #export-png:hover { background:#e1ff80 }
+#file-status:not(:empty) { color:var(--lime); margin:18px 0 0; font-weight:600 }
+#file-status.error:not(:empty) { color:#ffae93 }
+#replacement-heading { font-size:22px; margin-bottom:8px }
+#keep-option { display:flex; gap:12px; align-items:center; font-weight:600; margin-top:14px; cursor:pointer }
+#keep-teams { width:20px; height:20px; accent-color:var(--lime) }
+#replace-warning { margin:22px 0; font-weight:600; color:#ffbc95 }
+#file-confirm .dialog-actions { padding:0 }
+@media (min-width:801px) and (max-width:1020px) {
+  .details .format { display:none }
+}
+@media (max-width:800px) {
+  #storage-indicator { display:none }
+  #files { height:40px; padding:0 10px; font-size:14px; gap:6px }
+  .details { height:40px }
+  .history { top:13px }
+  .banner { padding-top:13px; row-gap:8px }
+  #file-actions button { padding:12px; gap:12px }
+  #file-actions b { font-size:16px }
+}
+@media (max-width:460px) {
+  .details #bye-count { display:none }
+}
+@media (max-width:389px) {
+  .details #team-count,.details strong + i { display:none }
+  #file-actions .icon:last-child { display:none }
+}
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flash" viewBox="0 0 48 36">
+      <path fill="currentColor" d="M22 1H46L31 14H44L10 36L20 20H6ZM2 9H12L6 16H0ZM8 1H19L15 6H5Z"/>
+    </symbol>
+    <symbol id="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M2 19V4h7l3 3h10v12H2ZM2 10h20"/>
+    </symbol>
+    <symbol id="image-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M2 3H22V21H2ZM2 17l6-6 5 5 4-4 5 5"/><circle cx="15" cy="8" r="1"/>
+    </symbol>
+    <symbol id="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M5 2h10l5 5v15H5ZM14 2v6h6M8 13h9M8 17h7"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M12 2V16M6 10l6 6 6-6M3 16v5h18v-5"/>
+    </symbol>
+    <symbol id="new-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 3V21M3 12H21"/>
+    </symbol>
+    <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <path d="M10 4 2 12 10 20M2 12H22"/>
+    </symbol>
+    <symbol id="turn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 4 2.5 9.5 8 15M3 9.5h11.5a6 6 0 0 1 0 12H12"/>
+    </symbol>
+    <symbol id="sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M1 7h5m5 0h12M1 17h12m5 0h5"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+    </symbol>
+    <symbol id="shuffle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M2 5h4c5 0 7 14 12 14h4m-4-4 4 4-4 4M2 19h4c1.7 0 3-2 4-4m4-6q2-4 4-4h4m-4-4 4 4-4 4"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <path d="m5 15 7-7 7 7"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+      <path d="M4 15.8 16.9 2.9a1.6 1.6 0 0 1 2.2 0l2 2a1.6 1.6 0 0 1 0 2.2L8.2 20 3 21Z M14 6 18 10"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+      <path d="m3 12 6 6 12-13"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m5 5 14 14m0-14L5 19"/>
+    </symbol>
+    <symbol id="unknown" viewBox="0 0 48 48">
+      <path fill="currentColor" opacity=".11" d="M24 3 42 9 40 30 24 44 8 30 6 9Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="5 3" d="M24 3 42 9 40 30 24 44 8 30 6 9Z"/>
+      <path fill="currentColor" d="M17 19c0-9 14-9 14-1 0 5-5 5-5 9h-4c0-5 5-6 5-9 0-3-6-3-6 1ZM22 29h4v4h-4Z"/>
+    </symbol>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <circle cx="2" cy="2" r="1.55" fill="#b9a2ff"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="faster"><rect width="640" height="188" fill="url(#fade)"/></mask>
+    <symbol id="speed" viewBox="0 0 640 188" preserveAspectRatio="none">
+      <g mask="url(#faster)">
+        <path fill="url(#dots)" opacity=".34" d="M0 0H640V188H0Z"/>
+        <path fill="#292735" d="M170 188 343 0H482L309 188ZM385 188 558 0H640V188Z"/>
+        <path fill="#393448" d="M227 188 400 0H446L273 188ZM410 188 583 0H640V20L482 188Z"/>
+        <path fill="#110f17" d="M60 188 266 0H380L228 130 315 98 212 188ZM259 188 477 0H581L438 116 476 104 391 188ZM505 188 640 76V188Z"/>
+        <path fill="#b59afc" opacity=".4" d="M7 188 235 0H258ZM222 188 459 0H495ZM423 188 603 0H640V15Z"/>
+        <path fill="#ceff36" d="M97 188 324 0H330ZM354 188 547 0H563ZM529 188 640 99V124Z"/>
+        <path fill="#ba9bff" d="M555 188 640 139V143ZM299 0H311L175 97Z"/>
+      </g>
+    </symbol>
+
+    <!-- Each crest shares a 64-unit field. -->
+    <symbol id="comets" viewBox="0 0 64 64">
+      <path fill="#ff4939" d="M3 42Q2 30 14 24L52 3 39 19 63 8 44 32 59 26 38 53Q25 67 10 55Z"/>
+      <path fill="#ff8964" d="M4 37Q8 25 22 23L45 14 34 25 50 19 33 37 36 50 13 54Z"/>
+      <circle cx="23" cy="41" r="16" fill="#511b32"/>
+      <circle cx="23" cy="41" r="12" fill="#ff694f"/>
+      <path fill="#fff3cd" d="M27 29a12 12 0 0 0-15 17l5-4 4 5 1-7 7-2-6-3Z"/>
+      <path fill="#fff6e2" d="m5 21 21-12-9 9ZM40 48l19-14-13 13Z"/>
+    </symbol>
+    <symbol id="vipers" viewBox="0 0 64 64">
+      <path fill="#1be18b" d="M2 19 17 6 32 10 47 6 62 19 54 41 32 61 10 41Z"/>
+      <path fill="#0d8056" d="M3 18 21 25 32 55 43 25 61 18 53 40 32 60 11 40Z"/>
+      <path fill="#10212a" d="M6 17 25 24 32 32 39 24 58 17 48 34 43 35 46 41 32 56 18 41 21 35 16 34Z"/>
+      <path fill="#eaffbd" d="m13 23 12 6-7-1Zm38 0-12 6 7-1ZM19 34l7 3-2 10Zm26 0-7 3 2 10Z"/>
+      <path fill="#56ffac" d="M16 8 32 15 48 8 32 26ZM24 31l8 3 8-3-4 8h-8Z"/>
+      <path fill="#1be18b" d="m31 41-4 9 5-3 5 3-4-9Z"/>
+    </symbol>
+    <symbol id="orbit" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="22" fill="#8051fc"/>
+      <path fill="#c19cff" d="M10 32a22 22 0 0 1 40-12C40 16 23 26 10 39Z"/>
+      <path fill="#ebe4ff" d="M14 30q4-14 20-16L20 24Z"/>
+      <path fill="#ac86ff" d="m19 50 35-20q-4 20-35 20"/>
+      <path fill="#211442" d="M9 39q19 1 45-18l1 7Q28 50 12 45Z"/>
+      <path fill="#f3eaff" d="M12 30C-13 51 24 40 47 24 59 16 61 12 47 14 80 4 57 29 30 41 4 53-10 48 12 30"/>
+      <path fill="#eee7ff" d="m9 8 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM54 41l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    </symbol>
+    <symbol id="ravens" viewBox="0 0 64 64">
+      <path fill="#838efa" d="M1 7 37 13 49 23Q60 26 63 41L45 35 17 57 20 43 3 51 13 32 2 35 14 23Z"/>
+      <path fill="#4047b0" d="M6 13 30 19 23 23 39 26 34 38 17 57 22 39 7 46 22 30 6 32 17 23Z"/>
+      <path fill="#12152c" d="M11 16 47 24 44 28 54 31 39 33 18 51 29 32 15 37 27 27Z"/>
+      <path fill="#e8f4ff" d="M14 11 37 13 49 23 33 17ZM27 22l13 4-5 2-5-1ZM47 24Q59 27 63 41L52 31 41 29Z"/>
+      <path fill="#b2c8ff" d="m44 31 17 10-17-4-15 8Z"/>
+    </symbol>
+    <symbol id="blaze" viewBox="0 0 64 64">
+      <path fill="#ff4c1b" d="M27 2C56 17 40 24 49 28L54 18C74 56 37 69 17 55 3 46 1 30 18 17L17 31Q35 18 27 2"/>
+      <path fill="#ff9526" d="M27 2Q44 19 31 35 46 29 43 21C61 46 44 59 32 60 13 58 9 41 16 34L19 42C19 27 35 27 27 2"/>
+      <path fill="#fff2a1" d="M32 60Q15 52 33 35L32 44 40 37Q48 52 32 60"/>
+      <path fill="#ff9426" d="m21 20-7-7 6-5Z"/>
+    </symbol>
+    <symbol id="tides" viewBox="0 0 64 64">
+      <path fill="#188cff" d="M1 43Q19 37 24 20C30 5 59 2 62 28Q51 19 44 31T59 47Q35 72 1 43"/>
+      <path fill="#2adfff" d="M1 43Q18 40 24 20C32 0 59 6 62 28Q54 18 45 21 38 23 34 34 26 52 1 43"/>
+      <path fill="#daffff" d="M22 24Q32 0 52 11L43 12Q58 12 62 28L54 23 56 27Q42 22 41 35L39 28 30 39 34 26 28 30 33 20Z"/>
+      <path fill="#063e96" d="M6 46Q29 55 38 33 36 51 59 47 36 67 6 46"/>
+      <path fill="#56ecff" d="M15 51Q32 55 39 44L45 48Q26 57 15 51"/>
+    </symbol>
+    <symbol id="lynx" viewBox="0 0 64 64">
+      <path fill="#ff58a4" d="m4 2 18 13 10-3 10 3L60 2 55 28 61 38 48 43 50 49 32 60 14 49 16 43 3 38 9 28Z"/>
+      <path fill="#771851" d="m10 11 11 11-8 7Zm44 0L43 22l8 7ZM6 37l19-5 7 23-19-9 8-5Zm52 0-19-5-7 23 19-9-8-5Z"/>
+      <path fill="#201329" d="m11 24 17 6 4 10 4-10 17-6-8 15-7-1-6 14-6-14-7 1Z"/>
+      <path fill="#ffd7f3" d="m16 29 10 4 1 3-7-2Zm32 0-10 4-1 3 7-2ZM20 44l6-6 6 5 6-5 6 6-12 8Z"/>
+      <path fill="#201329" d="M27 41h10l-5 6ZM28 16l4 14 4-14-4 4Z"/>
+    </symbol>
+    <symbol id="bolts" viewBox="0 0 64 64">
+      <path fill="#ffba15" d="M8 14 34 7 56 15 52 42 30 59 12 45Z"/>
+      <path fill="#332337" d="m13 17 20-5 18 6-3 21-18 15-14-11Z"/>
+      <path fill="#ffbe14" d="M34 1H58L38 23H56L12 63 25 34H8Z"/>
+      <path fill="#fff374" d="M34 1H49L31 26H47L12 63 29 31H15Z"/>
+      <path fill="white" d="M34 1H42L15 31Z"/>
+    </symbol>
+    <linearGradient id="metal">
+      <stop stop-color="#87829f"/>
+      <stop offset=".18" stop-color="#eeeaff"/>
+      <stop offset=".38" stop-color="#fff"/>
+      <stop offset=".39" stop-color="#dedaf9"/>
+      <stop offset=".67" stop-color="#ada6ce"/>
+      <stop offset=".82" stop-color="#797090"/>
+      <stop offset="1" stop-color="#ede7ff"/>
+    </linearGradient>
+    <linearGradient id="cup-fill" x2=".28" y2="1">
+      <stop stop-color="#fbfaff"/>
+      <stop offset=".5" stop-color="#d5cdff"/>
+      <stop offset="1" stop-color="#847da5"/>
+    </linearGradient>
+    <symbol id="cup" viewBox="0 0 296 200">
+      <circle cx="148" cy="106" r="95" fill="url(#dots)" opacity=".34"/>
+      <g fill="#ad91ff">
+        <path opacity=".23" d="m108 111-96-4 73 18-56-1 84 19Zm80 0 96-4-73 18 56-1-84 19Z"/>
+        <path opacity=".65" d="m104 129-67-11 60 15Zm88 0 67-11-60 15Z"/>
+        <path d="m76 26 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM230 104l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+      </g>
+      <path fill="#ceff36" d="m200 8 3 12 12 3-12 3-3 12-3-12-12-3 12-3ZM57 87l2 9 9 2-9 2-2 9-2-9-9-2 9-2ZM87 147l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
+      <path fill="none" stroke="#847ca1" stroke-width="9" d="M110 57H81Q84 98 125 110M186 57H215Q212 98 171 110"/>
+      <path fill="none" stroke="url(#metal)" stroke-width="8" d="M110 53H80Q83 94 124 105M186 53H216Q213 94 172 105"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M103 49H76L77 59M193 49H220L219 59"/>
+      <path fill="url(#metal)" d="M130 112H166L156 130V146L171 158H125L140 146V130Z"/>
+      <path fill="#544b73" d="M132 118 160 127 157 136 139 133Z"/>
+      <path fill="url(#cup-fill)" d="M99 40H197Q195 112 148 127 101 112 99 40"/>
+      <path fill="#fff" d="M106 42H126Q119 87 140 119 110 101 106 42"/>
+      <path fill="#7d739f" d="M177 42H195Q190 108 148 127 181 98 177 42"/>
+      <path fill="#afa8d0" d="M167 47H186L169 66ZM155 118 188 85 174 106Z"/>
+      <path fill="url(#metal)" d="M97 36H199V46H97Z"/>
+      <path fill="#fff" d="M97 36H199V39H97Z"/>
+      <path fill="#3c354f" d="M99 46H197L196 51H100ZM118 157H178L181 176H115Z"/>
+      <path fill="#776d90" d="M119 157H177L178 160H118ZM118 160H133L131 176H115Z"/>
+      <path fill="url(#metal)" d="M115 154H181V159H115ZM109 175H187V183H109Z"/>
+      <path fill="#ceff36" d="M131 164H165V171H131Z"/>
+      <path fill="#24202e" d="M142 60H172L155 76H167L129 109 141 86H126Z"/>
+      <path fill="#ceff36" d="M144 63H164L148 79H159L137 98 146 83H132Z"/>
+    </symbol>
+    <symbol id="stadium" viewBox="0 0 1104 720">
+      <defs>
+        <linearGradient id="rays" x1="0" x2="1">
+          <stop stop-color="#aa89fc" stop-opacity=".38"/>
+          <stop offset="1" stop-color="#aa89fc" stop-opacity="0"/>
+        </linearGradient>
+        <g id="bleachers">
+          <path fill="url(#rays)" d="M0 0 442 288 0 120ZM0 209 480 306 0 327ZM0 462 510 317 0 594Z"/>
+          <path fill="url(#dots)" opacity=".42" d="M0 7 459 292 0 91ZM0 359 472 305 0 502Z"/>
+          <path fill="#c6a9ff" opacity=".58" d="M0 104 339 255 0 137ZM0 405 280 350 0 416Z"/>
+          <path fill="#ceff36" d="M0 162 290 245 0 171ZM0 447 203 379 0 458Z"/>
+          <path fill="#fff" opacity=".56" d="M0 191 358 273 0 195ZM0 466 251 363 0 469Z"/>
+          <path fill="#cabbff" d="m89 292 3 12 13 3-13 3-3 12-3-12-13-3 13-3ZM317 115l3 9 10 3-10 3-3 9-3-9-10-3 10-3Z"/>
+          <path fill="#ceff36" d="m207 218 2 7 8 2-8 2-2 7-2-7-8-2 8-2ZM247 313l3 13 12 3-12 3-3 13-3-13-12-3 12-3Z"/>
+        </g>
+      </defs>
+      <use href="#bleachers"/>
+      <use href="#bleachers" transform="translate(1104 0) scale(-1 1)"/>
+    </symbol>
+  </defs>
+</svg>
+
+  <header class="mast">
+    <svg class="streaks" aria-hidden="true" viewBox="0 0 640 188" preserveAspectRatio="none">
+      <use href="#speed"/>
+    </svg>
+    <div class="wrap banner">
+      <div class="details">
+        <svg class="brand" aria-hidden="true" viewBox="0 0 48 36"><use href="#flash"/></svg>
+        <strong>Knockflare</strong><i></i><span class="format">Single elimination</span>
+        <i class="format"></i><span id="team-count">8 teams</span><i class="match-dot"></i><span id="match-count">7 matches</span>
+        <span id="bye-count" hidden></span>
+        <div id="storage-tools">
+          <span id="storage-indicator"></span>
+          <button type="button" id="files" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Files
+          </button>
+        </div>
+      </div>
+      <h1>Friday Night <em>Cup</em></h1>
+      <div id="banner-tools">
+        <div class="history" role="group" aria-label="Change history">
+          <button type="button" id="undo" aria-keyshortcuts="Control+z Meta+z" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#turn-arrow"/></svg><span>Undo</span>
+          </button>
+          <button type="button" id="redo" aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#turn-arrow"/></svg><span>Redo</span>
+          </button>
+        </div>
+        <button id="edit-teams" class="action" type="button" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>Setup
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="switcher" aria-label="Show round"></nav>
+    <div id="viewport"><div id="board" aria-label="Tournament bracket"></div></div>
+  </main>
+  <dialog id="roster" aria-labelledby="editor-heading">
+    <form id="team-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="editor-heading">Tournament setup</h2>
+        <button id="close" type="button" class="square" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+        </button>
+      </div>
+      <div class="settings">
+        <label class="event-field" for="event-name">Tournament name
+          <input id="event-name" class="name-field" autocomplete="off" spellcheck="false">
+        </label>
+        <label id="bronze-option">
+          <input type="checkbox" id="third-place" role="switch">
+          <span>Third-place match</span>
+          <small id="bronze-hint" hidden>Requires 4 teams</small>
+        </label>
+      </div>
+      <div class="setup-nav">
+        <button type="button" id="show-teams">Teams</button>
+        <button type="button" id="show-draw">Draw preview</button>
+      </div>
+      <div class="setup-body">
+        <section id="participants">
+          <div class="panel-title">
+            <h2>Teams <small id="capacity"></small></h2>
+            <button type="button" id="paste-list" class="text-btn">Paste list</button>
+          </div>
+          <div id="roster-list">
+            <div id="fields"></div>
+            <div class="list-tools">
+              <button type="button" id="add-team" class="text-btn">+ Add team</button>
+              <button type="button" id="restore-team" class="text-btn" hidden></button>
+            </div>
+          </div>
+          <div id="bulk" hidden>
+            <label for="bulk-names">Enter 2–32 teams, one per line. Put the top seed first for a seeded draw.</label>
+            <textarea id="bulk-names" rows="9" spellcheck="false" autocomplete="off"></textarea>
+            <div class="list-tools">
+              <button type="button" id="cancel-list" class="text-btn">Cancel</button>
+              <button type="button" id="use-list" class="text-btn">Use list</button>
+            </div>
+          </div>
+        </section>
+        <section id="draw-panel">
+          <div class="panel-title">
+            <h2>Draw preview</h2>
+            <span id="preview-label">Current draw</span>
+          </div>
+          <div id="modes" aria-label="Pairing method" role="group">
+            <button id="mode-list" type="button">List order</button>
+            <button id="mode-seeded" type="button">Seeded</button>
+            <button id="mode-random" type="button">Random</button>
+          </div>
+          <div class="method">
+            <p id="method-note"></p>
+            <button id="shuffle" class="text-btn" type="button" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#shuffle-icon"/></svg>Shuffle
+            </button>
+          </div>
+          <div id="preview"></div>
+        </section>
+      </div>
+      <p class="error" id="team-error" role="alert"></p>
+      <label id="redraw-warning" hidden>
+        <input id="allow-redraw" type="checkbox">
+        <span id="redraw-label"></span>
+      </label>
+      <div class="dialog-actions">
+        <span id="draw-summary" role="status"></span>
+        <button id="cancel" class="plain" type="button">Cancel</button>
+        <button id="save-teams" class="action" type="submit">Apply draw</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="scorer" aria-labelledby="score-heading">
+    <form id="score-form" novalidate>
+      <div class="dialog-head">
+        <div>
+          <div class="score-round" id="score-round"></div>
+          <h2 id="score-heading">Enter result</h2>
+        </div>
+        <button id="close-score" type="button" class="square" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+        </button>
+      </div>
+      <div class="score-modes" role="group" aria-label="Result type">
+        <button id="by-score" type="button">Score</button>
+        <button id="by-walkover" type="button">Walkover</button>
+        <button id="clear-result" type="button" hidden>Clear result</button>
+      </div>
+      <div id="score-fields"></div>
+      <div id="quick-scores" role="group" aria-label="Quick scores"></div>
+      <div class="result-strip" id="score-preview" role="status"></div>
+      <div id="impact" aria-live="polite" hidden></div>
+      <div class="dialog-actions">
+        <button id="cancel-score" type="button" class="plain">Cancel</button>
+        <button id="confirm-score" type="submit" class="action">
+          <svg class="icon" aria-hidden="true"><use href="#check"/></svg><span id="confirm-label">Confirm result</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="file-panel" aria-labelledby="file-heading">
+    <div class="dialog-head">
+      <h2 id="file-heading">Tournament files</h2>
+      <button id="close-files" type="button" class="square" aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
+      </button>
+    </div>
+    <div id="file-info">
+      <b id="file-title"></b>
+      <span id="file-count"></span>
+    </div>
+    <p id="storage-info"></p>
+    <div id="file-actions">
+      <button type="button" id="export-png">
+        <svg class="icon" aria-hidden="true"><use href="#image-icon"/></svg>
+        <span><b>Download bracket</b><small>High-resolution PNG · All rounds</small></span>
+        <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+      </button>
+      <button type="button" id="save-json">
+        <svg class="icon" aria-hidden="true"><use href="#file-icon"/></svg>
+        <span><b>Save tournament</b><small>JSON file · Reopen on any device</small></span>
+        <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+      </button>
+      <button type="button" id="open-json">
+        <svg class="icon" aria-hidden="true"><use href="#folder"/></svg>
+        <span><b>Open tournament</b><small>Choose a Knockflare JSON file</small></span>
+      </button>
+      <input type="file" id="json-file" accept=".json,application/json" hidden>
+      <button type="button" id="new-tournament">
+        <svg class="icon" aria-hidden="true"><use href="#new-icon"/></svg>
+        <span><b>New tournament</b><small>Start fresh or use the same teams</small></span>
+      </button>
+    </div>
+    <div id="file-confirm" hidden>
+      <h3 id="replacement-heading"></h3>
+      <p id="replacement-note"></p>
+      <label id="keep-option"><input id="keep-teams" type="checkbox">Keep the current teams and pairings</label>
+      <p id="replace-warning">This replaces your current tournament and its autosave. Save a JSON file first to keep a copy.</p>
+      <div class="dialog-actions">
+        <button id="cancel-replace" type="button" class="plain">Cancel</button>
+        <button id="confirm-replace" type="button" class="action"></button>
+      </div>
+    </div>
+    <p id="file-status" role="status"></p>
+  </dialog>
+  <div id="announcement" class="sr" role="status"></div>
+  <dialog id="audience" aria-labelledby="winner-name">
+    <div class="show">
+      <div class="lights" aria-hidden="true">
+        <svg viewBox="0 0 1104 720" preserveAspectRatio="xMidYMid slice"><use href="#stadium"/></svg>
+      </div>
+      <div id="confetti" aria-hidden="true"></div>
+      <div class="show-bar">
+        <div class="wordmark"><svg class="brand" aria-hidden="true" viewBox="0 0 48 36"><use href="#flash"/></svg>Knockflare</div>
+        <span id="event-label"></span>
+        <button id="back-to-board" type="button" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#back"/></svg>Back to bracket
+        </button>
+      </div>
+      <div class="show-inner">
+        <section class="reveal">
+          <svg class="big-cup" aria-hidden="true" viewBox="0 0 296 200"><use href="#cup"/></svg>
+          <div class="ribbon">Champion</div>
+          <div id="champion-title"></div>
+        </section>
+        <div id="medals"></div>
+        <section id="journey">
+          <h2>Road to victory</h2>
+          <ol id="route"></ol>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="alert" hidden></div>
+  <script>const Draw = (() => {
+  const maxTeams = 32;
+  const maxName = 28;
+  const maxTitle = 48;
+  const modes = ['list', 'seeded', 'random'];
+  const badges = [
+    ['Comets', '#ff6248'], ['Vipers', '#2af19c'],
+    ['Orbit', '#b28cff'], ['Ravens', '#899afa'],
+    ['Blaze', '#ff9625'], ['Tides', '#27d8ff'],
+    ['Lynx', '#ff5aa6'], ['Bolts', '#ffdc33']
+  ];
+  const clone = data => JSON.parse(JSON.stringify(data));
+  const sizeOf = n => 2 ** Math.ceil(Math.log2(n));
+  const clean = value => value.trim().replace(/\s+/gu, ' ');
+  const key = value => clean(value.normalize('NFKC')).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/gu, '').trim().toUpperCase();
+
+  function invalidName(value, others = [], title = false) {
+    const max = title ? maxTitle : maxName;
+    if (/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value)) return 'Remove hidden control characters.';
+    if (!key(value)) return title ? 'Enter a tournament name.' : 'Enter a name for each team.';
+    if ([...clean(value)].length > max) return 'Use ' + max + ' characters or fewer.';
+    if (others.some(other => key(other) === key(value))) return 'Team names must be unique.';
+    return '';
+  }
+  function validate(names) {
+    if (names.length < 2 || names.length > maxTeams) return { error: 'Enter 2–32 teams.', index: 0 };
+    for (let i = 0; i < names.length; i++) {
+      const error = invalidName(names[i], names.slice(0, i));
+      if (error) return { error: 'Team ' + (i + 1) + ' · ' + error, index: i };
+    }
+  }
+
+  // Expand each seed into a complementary pair. Alternate the occupied side
+  // so that seeds 1 and 2 sit at opposite ends before ordering each pair.
+  function seeded(size) {
+    let seeds = [1, 2];
+    for (let span = 4; span <= size; span *= 2) {
+      seeds = seeds.flatMap((rank, i) => {
+        const opposite = span + 1 - rank;
+        return i % 2 ? [opposite, rank] : [rank, opposite];
+      });
+    }
+    for (let i = 0; i < size; i += 2) {
+      if (seeds[i] > seeds[i+1]) [seeds[i], seeds[i+1]] = [seeds[i+1], seeds[i]];
+    }
+    return seeds;
+  }
+
+  function shuffle(ids) {
+    const word = new Uint32Array(1);
+    for (let n = ids.length; n > 1; n--) {
+      // Reject the small tail that would bias the modulo operation.
+      const limit = Math.floor(2 ** 32 / n) * n;
+      do { crypto.getRandomValues(word); } while (word[0] >= limit);
+      const j = word[0] % n;
+      [ids[n - 1], ids[j]] = [ids[j], ids[n - 1]];
+    }
+  }
+  function arrange(teams, mode) {
+    const ids = teams.map(t => t.id);
+    const ranks = seeded(sizeOf(ids.length));
+    if (mode === 'seeded') return ranks.map(rank => ids[rank - 1] ?? null);
+    if (mode === 'random') shuffle(ids);
+    // Keep byes balanced across halves, with complete games first for list order.
+    const slots = [];
+    for (let i = ranks.length - 2; i >= 0; i -= 2) {
+      slots.push(ids.shift(), ranks[i + 1] > teams.length ? null : ids.shift());
+    }
+    return slots;
+  }
+  function validSlots(teams, slots) {
+    if (!Array.isArray(slots) || slots.length !== sizeOf(teams.length)) return false;
+    const ids = new Set(teams.map(t => t.id));
+    for (const [i, id] of slots.entries()) {
+      if (id === null && i % 2) continue;
+      if (!ids.delete(id)) return false;
+    }
+    return ids.size === 0;
+  }
+  function newTeam(assigned, name) {
+    const badge = Array.from({length: maxTeams}, (_, i) => i).find(i => !assigned.some(t => t.badge === i));
+    return { id: 't' + (badge + 1), name, badge };
+  }
+  function initial() {
+    const teams = badges.map(([name], badge) => ({ id: 't' + (badge + 1), name, badge }));
+    return { version: 6, title: 'Friday Night Cup', teams, mode: 'list', slots: arrange(teams, 'list'), removed: [], results: {}, thirdPlace: false };
+  }
+  function read(data) {
+    if (!Array.isArray(data?.teams)) return initial();
+    const names = data.teams.map(t => typeof t === 'string' ? t : t?.name);
+    if (names.some(name => typeof name !== 'string') || validate(names)) return initial();
+    const next = initial();
+    if (typeof data.title === 'string' && !invalidName(data.title, [], true)) next.title = clean(data.title);
+    const assigned = new Set();
+    function readTeam(t, index) {
+      const badge = t?.badge ?? index;
+      if (!Number.isInteger(badge) || badge < 0 || badge >= maxTeams || assigned.has(badge)) return null;
+      assigned.add(badge);
+      return {id: 't' + (badge + 1), badge, name: clean(typeof t === 'string' ? t : t.name)};
+    }
+    next.teams = data.teams.map(readTeam);
+    if (next.teams.includes(null)) return initial();
+    next.thirdPlace = data.thirdPlace === true && names.length >= 4;
+    if (modes.includes(data.mode)) next.mode = data.mode;
+    if (next.mode === 'random' && !validSlots(next.teams, data.slots)) next.mode = 'list';
+    next.slots = next.mode === 'random'
+      ? data.slots.slice() : arrange(next.teams, next.mode);
+    if (Array.isArray(data.removed)) for (const item of data.removed) {
+      if (typeof item?.team?.name !== 'string' || invalidName(item.team.name)) continue;
+      const team = readTeam(item.team);
+      if (team) next.removed.push({team, index: Number.isInteger(item.index) ? item.index : next.teams.length});
+    }
+    return next;
+  }
+  return { badges, maxTeams, modes, clone, clean, key, invalidName, validate, arrange, newTeam, initial, read, validSlots };
+})();
+</script>
+  <script>const Results = (() => {
+  const maxScore = 9999;
+  const same = (a, b) => Array.isArray(a) && a.length === b.length && b.every((v,i) => a[i] === v);
+
+  function decide(teams, scores, walkoverWinner) {
+    if (!teams.every(Boolean)) return null;
+    if (scores === null) {
+      return teams.includes(walkoverWinner) ? {teams, scores, winner:walkoverWinner} : null;
+    }
+    if (!Array.isArray(scores) || scores.length !== 2 || scores[0] === scores[1] ||
+        !scores.every(n => Number.isInteger(n) && n >= 0 && n <= maxScore)) return null;
+    return {teams, scores:scores.slice(), winner:teams[Number(scores[1] > scores[0])]};
+  }
+
+  // Resolve each round from the previous winners. A missing entrant is a
+  // bye only in the opening draw. All later empty slots await a result.
+  function resolve({slots, results, thirdPlace}) {
+    const rounds = [];
+    const confirmed = {};
+    function pair(key, round, index, teams, field) {
+      const bye = round === 0 && teams[1] === null;
+      const entry = results?.[key];
+      const result = same(entry?.teams, teams) ? decide(teams, entry.scores, entry.winner) : null;
+      const winner = bye ? teams[0] : result?.winner ?? null;
+      const loser = result ? teams.find(id => id !== winner) : null;
+      const status = bye ? 'bye' : result ? 'finished' : teams.every(Boolean) ? 'ready' : 'waiting';
+      if (result) confirmed[key] = result;
+      return {key, round, index, teams, winner, loser, result, status, field};
+    }
+    let ids = slots;
+    while (ids.length > 1) {
+      const current = [];
+      const round = rounds.length;
+      for (let i = 0; i < ids.length; i += 2) {
+        const index = i / 2;
+        const key = round + '-' + index;
+        const teams = ids.slice(i,i+2);
+        current.push(pair(key, round, index, teams, ids.length));
+      }
+      rounds.push(current);
+      ids = current.map(m => m.winner);
+    }
+    const finals = rounds.at(-1);
+    if (thirdPlace && slots.filter(Boolean).length >= 4) {
+      const losers = rounds.at(-2).map(semi => semi.loser);
+      finals.push(pair('bronze', rounds.length - 1, 1, losers, 2));
+    }
+    return {rounds, confirmed, champion:ids[0], silver:finals[0].loser, bronze:finals[1]?.winner ?? null};
+  }
+  // Preview and commit use the same validated set of results. An unchanged
+  // winner leaves every following pair identical, so their results survive.
+  function plan(state, current, match, result) {
+    const results = {...state.results};
+    if (result) results[match.key] = result;
+    else delete results[match.key];
+    const next = resolve({...state, results});
+    const affected = next.rounds.flat().filter(m =>
+      !same(m.teams, current.rounds[m.round][m.index].teams)
+    );
+    const cleared = affected.filter(m => state.results[m.key]);
+    const retained = Object.keys(state.results).length - Number(!!match.result) - cleared.length;
+    return {results:next.confirmed, affected, cleared, retained};
+  }
+  return { maxScore, same, decide, resolve, plan };
+})();
+</script>
+  <script>// The file and the browser autosave use the same plain tournament data.
+const Archive = (() => {
+  const maxBytes = 256 * 1024;
+  const key = 'knockflare.tournament';
+  const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
+  function check(condition, message = 'The tournament data is incomplete or invalid.') {
+    if (!condition) throw new Error(message);
+  }
+  function parse(text) {
+    check(typeof text === 'string' && text.length <= maxBytes);
+    let data;
+    try {
+      data = JSON.parse(text.replace(/^\uFEFF/u, ''));
+    } catch {
+      throw new Error('Choose a valid Knockflare JSON file.');
+    }
+    check(object(data) && Number.isInteger(data.version) && data.version >= 1 && data.version <= 6,
+      'This file is not a supported Knockflare tournament.');
+    const {version,teams,title,removed = [],results = {}} = data;
+    check(typeof title === 'string' && !Draw.invalidName(title, [], true), 'Invalid tournament name.');
+    check(Array.isArray(teams) && teams.length >= 2 && teams.length <= 32);
+    check(Array.isArray(removed) && removed.length + teams.length <= 32);
+    const assigned = new Set();
+    function teamValid(team) {
+      check(object(team) && typeof team.name === 'string' && !Draw.invalidName(team.name));
+      check(Number.isInteger(team.badge) && team.badge >= 0 && team.badge < 32);
+      check(team.id === 't' + (team.badge + 1) && !assigned.has(team.id), 'Invalid or duplicate team ID.');
+      assigned.add(team.id);
+    }
+    teams.forEach(teamValid);
+    check(!Draw.validate(teams.map(t => t.name)), 'The tournament contains duplicate team names.');
+    for (const item of removed) {
+      check(object(item) && Number.isInteger(item.index) && item.index >= 0 && item.index < 32);
+      teamValid(item.team);
+    }
+    if (version >= 2) {
+      check(Draw.modes.includes(data.mode) && Draw.validSlots(teams,data.slots), 'Invalid pairings.');
+      const order = Draw.arrange(teams, data.mode === 'random' ? 'list' : data.mode);
+      check(data.slots.every((id,i) => data.mode === 'random' ? !!id === !!order[i] : id === order[i]), 'Inconsistent pairings.');
+    } else {
+      check(teams.length === 8 && data.mode === undefined && data.slots === undefined);
+    }
+    check(version >= 5 ? typeof data.thirdPlace === 'boolean' : data.thirdPlace === undefined);
+    check(!data.thirdPlace || teams.length >= 4);
+    check(object(results) && (version >= 3 ? object(data.results) : data.results === undefined));
+    const state = Draw.read(data);
+    const bracket = Results.resolve({...state,results});
+    const message = 'Scores or winners do not match this draw.';
+    check(Object.keys(results).length === Object.keys(bracket.confirmed).length,message);
+    for (const [id, actual] of Object.entries(bracket.confirmed)) {
+      const row = results[id];
+      check(object(row) && row.winner === actual.winner && Results.same(row.teams,actual.teams),message);
+      check(actual.scores ? Results.same(row.scores,actual.scores) : row.scores === null,message);
+    }
+    for (const medal of ['champion','silver','bronze']) {
+      if (medal in data) check(data[medal] === bracket[medal],message);
+    }
+    state.results = bracket.confirmed;
+    return state;
+  }
+  function download(blob, title, extension) {
+    const stem = title.normalize('NFKC').replace(/[^\p{L}\p{N}-]+/gu,'-').replace(/^-+|-+$/g,'') || 'tournament';
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.download = 'Knockflare-' + stem + '.' + extension;
+    link.href = url;
+    document.body.append(link);
+    try { link.click(); }
+    finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  }
+  return {parse, download, maxBytes, key};
+})();
+</script>
+  <script>// Render a complete bracket independently of the visible round and device size.
+const Poster = (() => {
+  const ink = '#101116', white = '#f9f9f5', muted = '#b4b1c6';
+  const lime = '#ceff36', lilac = '#cabbff', copper = '#ffb684';
+  const display = 'Impact, "Arial Narrow", "Avenir Next Condensed", "Roboto Condensed", Arial, sans-serif';
+  const color = team => Draw.badges[team.badge % 8][1];
+
+  async function artwork() {
+    // All references resolve inside this single in-memory vector sheet.
+    const defs = new XMLSerializer().serializeToString(document.getElementById('cup').closest('defs'));
+    const marks = [...Draw.badges.map(([name],i)=>[name.toLowerCase(),i*192,0,192,192]),
+      ['cup',0,192,888,600],['flash',960,192,288,216],['speed',0,792,1536,430]];
+    const pieces = marks.map(([id,x,y,w,h]) =>
+      '<use href="#'+id+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'
+    ).join('');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1222" color="'+lime+'">'+defs+pieces+'</svg>';
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    return (ctx,index,x,y,w,h=w) => ctx.drawImage(img,...marks[index].slice(1),x,y,w,h);
+  }
+  async function make(state) {
+    const [image] = await Promise.all([artwork(),document.fonts.ready]);
+    const tree = Results.resolve(state);
+    const cols = tree.rounds.length;
+    const gap = 82, margin = 58, column = cols === 1 ? 570 : cols === 2 ? 428 : 400;
+    const width = Math.max(1080,margin * 2 + cols * column + (cols - 1) * gap);
+    const treeHeight = Math.max(632,tree.rounds[0].length * 182);
+    const first = 305, row = 61, height = first + treeHeight + 86;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(3, Math.max(2, 2900/width), 4096/Math.max(width,height), Math.sqrt(14000000/(width*height)));
+    const teamFor = id => state.teams.find(team => team.id === id);
+    const left = col => (width - cols * column - (cols - 1) * gap)/2 + col*(column+gap);
+    const center = match => first + (match.index+.5)*treeHeight/(state.slots.length >> (match.round+1));
+    const label = match => match.key === 'bronze' ? 'THIRD PLACE' :
+      match.field === 2 ? 'FINAL' : ({32:'R32',16:'R16',8:'QF',4:'SF'})[match.field]+' '+(match.index+1);
+    let ctx, weight;
+    const rect = (x,y,w,h,tint) => {
+      ctx.fillStyle = tint;
+      ctx.fillRect(x,y,w,h);
+    };
+    function line(points,tint,thickness=2) {
+      ctx.beginPath();
+      points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.lineWidth = thickness;
+      ctx.strokeStyle = tint;
+      ctx.stroke();
+    }
+    function text(value,x,y,size,tint,max,opts={}) {
+      ctx.save();
+      ctx.translate(x,y);
+      if (opts.italic) ctx.transform(1,0,-.14,1,0,0);
+      ctx.font = (opts.plain ? 'bold ' : weight) + size+'px '+(opts.plain ? 'Arial, sans-serif' : display);
+      ctx.textAlign = opts.align || 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = tint;
+      const string = String(value);
+      if (opts.accent && string.includes(' ')) {
+        const pivot=string.lastIndexOf(' ')+1;
+        const prefix=string.slice(0,pivot);
+        ctx.scale(Math.min(1,max/ctx.measureText(string).width),1);
+        ctx.fillText(prefix,0,0);
+        ctx.fillStyle=lime;
+        ctx.fillText(string.slice(pivot),ctx.measureText(prefix).width,0);
+      } else if (opts.wrap && ctx.measureText(string).width > max*1.25) {
+        const chars = Array.from(string);
+        const mid = Math.ceil(chars.length/2);
+        let cut = mid;
+        for (let d=0; d<Math.min(5,mid/2); d++) {
+          if (chars[mid+d] === ' ') {cut = mid+d; break;}
+          if (chars[mid-d] === ' ') {cut = mid-d; break;}
+        }
+        ctx.font = weight+ Math.min(size,21)+'px '+display;
+        ctx.fillText(chars.slice(0,cut).join('').trim(),0,-12,max);
+        ctx.fillText(chars.slice(cut).join('').trim(),0,12,max);
+      } else ctx.fillText(string,0,0,max);
+      ctx.restore();
+    }
+    function crest(team,x,y,size) {
+      if (team.badge<8) return image(ctx,team.badge,x,y,size);
+      ctx.fillStyle = color(team);
+      ctx.beginPath();
+      for (const [a,b] of [[.06,.12],[.5,.02],[.94,.12],[.89,.71],[.5,1],[.11,.71]]) ctx.lineTo(x+a*size,y+b*size);
+      ctx.fill();
+      text(team.badge+1,x+size/2,y+size*.5,size*.55,ink,size*.68,{align:'center'});
+    }
+    function header() {
+      rect(0,0,width,height,ink);
+      const gradient = ctx.createLinearGradient(0,0,width,0);
+      gradient.addColorStop(0,'#1e2025');
+      gradient.addColorStop(1,'#211d32');
+      rect(0,0,width,194,gradient);
+      image(ctx,10,width-930,0,930,194);
+      rect(0,193,width,2,'#494756');
+      image(ctx,9,margin,24,49,37);
+      text('KNOCKFLARE',margin+58,44,28,white,159,{italic:true});
+      const n = state.teams.length;
+      const count = n - 1 + Number(state.thirdPlace);
+      const details = n+' TEAMS    /    '+count+(count===1?' MATCH':' MATCHES')+'    /    SINGLE ELIMINATION';
+      text(details,margin+228,44,15,'#d7d4e4',width-2*margin-635,{plain:true});
+      text(state.title.toUpperCase(),margin,120,83,white,width-2*margin-420,{italic:true,accent:true});
+      const x = width-margin-354;
+      const winner = teamFor(tree.champion);
+      rect(x,34,354,126,'#15141c');
+      rect(x,34,5,126,lime);
+      if (winner) crest(winner,x+19,60,74);
+      else image(ctx,8,x+6,63,103,70);
+      text(winner?'CHAMPION':'TOURNAMENT',x+108,70,17,lime,232,{plain:true});
+      const status = Object.keys(state.results).length ? 'IN PROGRESS' : 'DRAW READY';
+      text(winner ? winner.name.toUpperCase() : status,x+108,112,37,white,227,{italic:true,wrap:true});
+    }
+    function heading(round) {
+      const x = left(round);
+      const field = state.slots.length >> round;
+      const value = {32:'ROUND OF 32',16:'ROUND OF 16',8:'QUARTERFINALS',4:'SEMIFINALS',2:'FINAL'}[field];
+      ctx.save();
+      ctx.translate(x+4,226);
+      ctx.transform(1,0,-.14,1,0,0);
+      rect(0,0,53,39,round ? lilac : lime);
+      text('0'+(round+1),26,20,25,ink,40,{align:'center'});
+      ctx.restore();
+      text(value,x+73,247,33,white,column-154,{italic:true});
+      for (let i=0; i<8; i++) line([[x+column-72+i*9,256],[x+column-62+i*9,237]],'#565465',3);
+    }
+    function connector(match) {
+      const x = left(match.round)+column, y = center(match);
+      const dest = tree.rounds[match.round+1][Math.floor(match.index/2)];
+      const target = center(dest) + (match.index%2 ? 1 : -1)*row/2;
+      const tint = match.winner ? lime : '#79768c';
+      line([[x,y],[x+gap/2,y],[x+gap/2,target],[x+gap,target]],tint,2.4);
+      rect(x+gap-7,target-3.5,7,7,tint);
+    }
+    function matchCard(match) {
+      const bronze = match.key === 'bronze';
+      const x = left(match.round);
+      const y = bronze ? first + treeHeight/2 + 222 : center(match);
+      const accent = bronze ? copper : lime;
+      const tint = bronze ? copper : match.field === 2 ? lime : '#52515e';
+      if (match.field===2 && !bronze) {
+        const size = Math.min(column, (y-row-first-26)*1.46);
+        image(ctx,8,x+(column-size)/2,y-row-size/1.48-29,size,size/1.48);
+      }
+      text('///  '+label(match),x,y-row-17,16,bronze?copper:muted,160,{plain:true});
+      const status = {ready:'READY',waiting:'WAITING',bye:'BYE',finished:match.result?.scores?'FINISHED':'WALKOVER'}[match.status];
+      text(status,x+column,y-row-17,15,match.winner ? accent : muted,125,{align:'right',plain:true});
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x,y-row);ctx.lineTo(x+column-16,y-row);ctx.lineTo(x+column,y-row+16);
+      ctx.lineTo(x+column,y+row);ctx.lineTo(x,y+row);ctx.closePath();
+      ctx.clip();
+      for (let i=0;i<2;i++) {
+        const cy=y+(i-.5)*row;
+        const team=teamFor(match.teams[i]);
+        const won=team && team.id===match.winner;
+        rect(x,cy-row/2,column,row,won ? (bronze?'#3b2e26':'#2a3425') : '#22232b');
+        if (team) {
+          rect(x,cy-row/2,5,row,won ? accent : color(team));
+          crest(team,x+17,cy-23,46);
+          let tx=x+75;
+          if (state.mode==='seeded') {
+            text('#'+(state.teams.indexOf(team)+1),tx,cy,15,lilac,33,{plain:true});
+            tx+=40;
+          }
+          text(team.name.toUpperCase(),tx,cy,28,white,x+column-tx-84,{wrap:true});
+          if (match.status!=='bye') {
+            const score=match.result?.scores ? match.result.scores[i] : match.result ? won ? 'W' : 'L' : '–';
+            rect(x+column-70,cy-row/2,70,row,won?accent:'#16171d');
+            text(score,x+column-35,cy,31,won?ink:muted,57,{align:'center'});
+          }
+        } else {
+          const prior=tree.rounds[match.round-1]?.[match.index*2+i];
+          const target=match.status==='bye' ? 'BYE   /   AUTO-ADVANCE' :
+            bronze ? 'Loser of SF '+(i+1) : 'Winner of '+label(prior);
+          text(target,x+23,cy,21,match.status==='bye'?lime:muted,column-48,{plain:true});
+        }
+      }
+      rect(x,y-1,column,2,'#45454e');
+      ctx.restore();
+      line([[x,y-row],[x+column-16,y-row],[x+column,y-row+16],[x+column,y+row],[x,y+row],[x,y-row]],tint,1.5);
+      if (match.field===2 && match.winner && !bronze) {
+        rect(x,y+row+9,column,44,lime);
+        text('CHAMPION',x+14,y+row+32,15,ink,113,{plain:true});
+        text(teamFor(match.winner).name.toUpperCase(),x+column-14,y+row+32,26,ink,column-137,{align:'right',italic:true});
+      }
+    }
+    function footer() {
+      const bottom = height-42;
+      rect(margin,bottom-39,width-2*margin,1,'#514e60');
+      const placements = [['GOLD',tree.champion,lime],['SILVER',tree.silver,'#d9d4f0']];
+      if(state.thirdPlace) placements.push(['BRONZE',tree.bronze,copper]);
+      const segment=(width-2*margin)/placements.length;
+      placements.forEach(([rank,id,tint],i)=>{
+        const x=margin+i*segment;
+        text(rank,x,bottom,17,tint,82,{plain:true});
+        text(id ? teamFor(id).name.toUpperCase() : 'UNDECIDED',x+95,bottom,25,id?white:muted,segment-111,{italic:true});
+      });
+    }
+    // Respect conservative mobile canvas limits and retry at a lower size
+    // if the browser cannot allocate the first image.
+    for (const ratio of [scale,1]) {
+      canvas.width = Math.round(width*ratio);
+      canvas.height = Math.round(height*ratio);
+      try {
+        ctx = canvas.getContext('2d',{alpha:false});
+        if (!ctx) continue;
+        ctx.font = '40px monospace';
+        const fallback = ctx.measureText('Knockflare').width;
+        ctx.font = '40px Impact, monospace';
+        weight = ctx.measureText('Knockflare').width === fallback ? '800 ' : '400 ';
+        ctx.scale(ratio,ratio);
+        ctx.imageSmoothingQuality='high';
+        header();
+        tree.rounds.forEach((matches,round)=>{
+          heading(round);
+          if (round < cols-1) matches.forEach(connector);
+        });
+        tree.rounds.flat().forEach(matchCard);
+        footer();
+        const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if (blob?.size) return {blob,width:canvas.width,height:canvas.height};
+      } catch (error) {
+        if (ratio === 1) throw error;
+      } finally {
+        canvas.width=canvas.height=0;
+      }
+    }
+    throw new Error('Canvas unavailable');
+  }
+  return {make};
+})();
+</script>
+  <script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const roster = $('roster');
+  const board = $('board');
+  const { badges, clean, clone, invalidName } = Draw;
+  const titles = ['Round of 32','Round of 16','Quarterfinals','Semifinals','Final'];
+  const codes = ['R32','R16','QF','SF','Final'];
+  let state = Draw.initial();
+  let activeRound = 0;
+  let editing = null;
+  let noticeTimer;
+  let draft;
+  let tournament;
+  let openMatch;
+  const scorer = $('scorer');
+
+  function element(tag, classes, text) {
+    const node = document.createElement(tag);
+    node.className = classes;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function icon(id, classes = 'icon') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    svg.setAttribute('class', classes);
+    svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#' + id);
+    svg.append(use);
+    return svg;
+  }
+  const colorOf = team => badges[team.badge % badges.length][1];
+  function crest(team) {
+    if (team.badge < badges.length) return icon(badges[team.badge][0].toLowerCase(), 'crest');
+    const badge = element('span', 'crest number-crest', String(team.badge + 1));
+    badge.style.setProperty('--color', colorOf(team));
+    badge.setAttribute('aria-hidden', 'true');
+    return badge;
+  }
+  function nameInput(team, id) {
+    const input = element('input', 'name-field');
+    input.type = 'text';
+    input.value = team.name;
+    input.id = id;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-label', 'Team ' + team.id.slice(1) + ' name');
+    input.addEventListener('focus', () => input.select());
+    return input;
+  }
+  function announce(message) {
+    $('announcement').textContent = message;
+  }
+
+  function notice(message) {
+    clearTimeout(noticeTimer);
+    $('notice').hidden = !message;
+    $('notice').textContent = message;
+    if (message) noticeTimer = setTimeout(() => notice(''), 3500);
+  }
+  const past = [];
+  const future = [];
+  const limit = 100;
+  const snapshot = label => ({
+    label, state:clone(state), activeRound,
+    scroll:[$('viewport').scrollLeft, $('viewport').scrollTop],
+    pageY:window.scrollY
+  });
+  function historyControls() {
+    for (const [id, stack, shortcut] of [['undo',past,'Ctrl+Z'],['redo',future,'Ctrl+Shift+Z']]) {
+      const button = $(id);
+      const label = button.textContent.trim() + (stack.length ? ' ' + stack.at(-1).label : '');
+      button.disabled = !stack.length;
+      button.title = label + ' (' + shortcut + ')';
+      button.setAttribute('aria-label', label);
+    }
+  }
+  function remember(label) {
+    past.push(snapshot(label));
+    if (past.length > limit) past.shift();
+    future.length = 0;
+    historyControls();
+  }
+  function revisit(source, destination) {
+    if (!source.length || document.querySelector('dialog[open]')) return;
+    editing?.finish(false);
+    const entry = source.pop();
+    destination.push(snapshot(entry.label));
+    state = entry.state;
+    persist();
+    const large = state.slots.length > 8;
+    activeRound = compact.matches ? Math.max(0, entry.activeRound) : large ? entry.activeRound : 0;
+    render();
+    $('viewport').scrollTo(...entry.scroll);
+    window.scrollTo(0, entry.pageY);
+    historyControls();
+    notice('');
+    announce((source === past ? 'Undid ' : 'Redid ') + entry.label + '.');
+  }
+  $('undo').onclick = () => revisit(past, future);
+  $('redo').onclick = () => revisit(future, past);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    if (event.target.isContentEditable || event.target.closest('input,textarea,select,dialog') || document.querySelector('dialog[open]')) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    if (!event.repeat) $(key === 'y' || event.shiftKey ? 'redo' : 'undo').click();
+  });
+
+  function rename(row, team) {
+    editing?.finish(false);
+    const input = nameInput(team, 'rename-' + team.id);
+    const done = element('button', 'square confirm');
+    done.type = 'button';
+    done.id = 'apply-' + team.id;
+    done.setAttribute('aria-label', 'Save team name');
+    done.append(icon('check'));
+    const score = row.querySelector('.score-unit');
+    row.classList.add('editing');
+    row.replaceChildren(crest(team), input, done);
+    function finish(save, focus = false) {
+      if (editing?.input !== input) return;
+      const name = clean(input.value);
+      const error = save && invalidName(name, state.teams.filter(t => t !== team).map(t => t.name));
+      if (error) {
+        notice(error);
+        if (focus) {
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+          return;
+        }
+      }
+      editing = null;
+      if (save && !error && name !== team.name) {
+        remember('rename of ' + team.name);
+        team.name = name;
+        persist();
+        announce('Team renamed to ' + name + '.');
+      }
+      const updated = teamRow(team, true);
+      if (score) {
+        updated.classList.add(row.classList.contains('won') ? 'won' : 'lost');
+        updated.append(score);
+      }
+      row.replaceWith(updated);
+      for (const match of tournament.rounds.flat()) {
+        if ((match.status === 'ready' || match.result) && match.teams.includes(team.id)) setScoreLabel($('score-' + match.key), match);
+      }
+      board.querySelectorAll('[data-team="' + team.id + '"] .team-name').forEach(span => {
+        span.replaceWith(teamName(team));
+      });
+      if (team.id === tournament.champion) $('champion-name').textContent = team.name;
+      if (focus) updated.firstElementChild.focus({ preventScroll: true });
+    }
+    editing = { input, finish };
+    input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); notice(''); });
+    input.addEventListener('keydown', event => {
+      if (!event.isComposing && ['Escape', 'Enter'].includes(event.key)) {
+        event.preventDefault();
+        finish(event.key === 'Enter', true);
+      }
+    });
+    row.addEventListener('focusout', event => {
+      if (!row.contains(event.relatedTarget)) finish(true);
+    });
+    done.addEventListener('mousedown', event => event.preventDefault());
+    done.addEventListener('click', () => finish(true, true));
+    input.focus();
+  }
+
+  function teamName(team) {
+    const name = element('span', 'team-name', team.name);
+    name.dir = 'auto';
+    name.title = team.name;
+    if (team.name.length > 10) name.classList.add('long');
+    if (team.name.length > 18) name.classList.add('longer');
+    return name;
+  }
+  function teamRow(team, editable) {
+    const row = element('div', 'row team');
+    row.dataset.team = team.id;
+    row.style.setProperty('--color', colorOf(team));
+    const content = element(editable ? 'button' : 'div', 'edit-row');
+    content.append(crest(team));
+    if (state.mode === 'seeded') {
+      const seed = element('span', 'seed', '#' + (state.teams.indexOf(team) + 1));
+      content.append(seed);
+    }
+    content.append(teamName(team));
+    if (editable) {
+      content.type = 'button';
+      content.id = 'edit-' + team.id;
+      content.title = 'Rename ' + team.name;
+      content.setAttribute('aria-label', content.title);
+      content.append(icon('pencil'));
+      content.addEventListener('click', () => rename(row, team));
+    }
+    row.append(content);
+    return row;
+  }
+
+  function matchLabel(count, index) {
+    return count === 2 ? (index === 1 ? 'Third place' : 'Final') : codes.at(-Math.log2(count)) + ' ' + (index + 1);
+  }
+  const getTeam = id => state.teams.find(t => t.id === id);
+  function scoreUnit(result, side, winner) {
+    const value = result?.scores ? String(result.scores[side]) : result ? (winner ? 'W' : 'L') : '–';
+    const unit = element('span', 'score-unit', value);
+    unit.dataset.digits = value.length;
+    return unit;
+  }
+  function buildMatch(match) {
+    const {round, index, field, key, teams, status, result, winner} = match;
+    const cell = element('div', 'cell');
+    const card = element('article', 'match');
+    card.dataset.status = status;
+    const label = matchLabel(field, index);
+    card.id = 'match-' + key;
+    card.setAttribute('aria-label', label);
+    if (key === 'bronze') {
+      cell.classList.add('bronze-match');
+    } else if (field === 2) {
+      card.append(icon('cup', 'trophy'));
+    } else {
+      const link = element('div', 'link');
+      link.setAttribute('aria-hidden', 'true');
+      link.append(element('i', 'elbow'));
+      cell.append(link);
+    }
+    if (winner) cell.classList.add('auto');
+    const meta = element('div','match-meta');
+    meta.append(element('h3', 'match-id', label));
+    let scoreButton;
+    if (status === 'ready' || result) {
+      scoreButton = element('button',result ? 'open-score correct-score' : 'open-score');
+      scoreButton.type = 'button';
+      scoreButton.id = 'score-' + key;
+      setScoreLabel(scoreButton, match);
+      scoreButton.setAttribute('aria-haspopup','dialog');
+      const scoreLabel = element('span','score-label',result ? result.scores ? 'Finished' : 'Walkover' : '+ Score');
+      if (result) {
+        scoreButton.title = 'Edit result for ' + label;
+        scoreLabel.append(icon('pencil'));
+      }
+      scoreButton.append(scoreLabel);
+      scoreButton.onclick = () => openScore(match);
+    } else {
+      const text = status === 'bye' ? 'Bye' : 'Waiting';
+      const badge = element('span','match-state',text);
+      if (winner) badge.prepend(icon('check'));
+      meta.append(badge);
+    }
+    const rows = element('div', 'rows');
+    for (let side = 0; side < 2; side++) {
+      const slot = index * 2 + side;
+      const id = teams[side];
+      if (id) {
+        const row = teamRow(getTeam(id), round === 0);
+        if (result) {
+          row.classList.add(id === winner ? 'won' : 'lost');
+          row.append(scoreUnit(result, side, id === winner));
+        } else if (scoreButton) {
+          scoreButton.append(scoreUnit(null, side));
+        }
+        rows.append(row);
+      } else if (round === 0) {
+        const bye = element('div', 'row bye');
+        bye.append(element('b', '', 'Bye'), element('span', '', 'Auto-advance'));
+        rows.append(bye);
+      } else {
+        const ghost = element('div', 'row waiting');
+        ghost.append(icon('unknown', 'crest'), element('span', '', key === 'bronze' ? 'Loser of SF ' + (side + 1) : 'Winner of ' + matchLabel(field * 2, slot)));
+        rows.append(ghost);
+      }
+    }
+    card.append(meta, rows);
+    if (scoreButton) card.append(scoreButton);
+    if (field === 2 && key !== 'bronze' && winner) {
+      const flag = element('button', 'champion');
+      flag.type = 'button';
+      flag.id = 'podium';
+      flag.setAttribute('aria-haspopup','dialog');
+      flag.setAttribute('aria-label','Show podium');
+      flag.onclick = showPodium;
+      const name = element('strong','',getTeam(winner).name);
+      name.id = 'champion-name';
+      const summary = element('div','champion-summary');
+      summary.append(element('span','','Champion'),name);
+      const call = element('b','podium-link','Podium');
+      call.append(icon('back'));
+      flag.append(summary,call);
+      card.append(flag);
+    }
+    cell.append(card);
+    return cell;
+  }
+
+  function showRound(index) {
+    activeRound = index;
+    board.classList.toggle('single', index >= 0 && board.children.length > 3);
+    [...board.children].forEach((section, i) => {
+      section.classList.toggle('active', i === Math.max(0, index));
+    });
+    for (const tab of $('switcher').children) tab.setAttribute('aria-pressed', String(Number(tab.dataset.round) === Math.max(-1,index)));
+    $('viewport').scrollTo(0, 0);
+  }
+  function roundTab(title, index) {
+    const tab = element('button', 'tab', title);
+    tab.id = 'round-' + (index === -1 ? 'all' : index);
+    tab.dataset.round = index;
+    tab.type = 'button';
+    tab.addEventListener('click', () => showRound(index));
+    $('switcher').append(tab);
+  }
+  function renderTitle() {
+    const title = document.querySelector('h1');
+    const last = state.title.lastIndexOf(' ');
+    title.replaceChildren(state.title.slice(0, last + 1), element('em', '', state.title.slice(last + 1)));
+    document.title = state.title + ' · Knockflare';
+    fitTitle();
+  }
+  function fitTitle() {
+    const title = document.querySelector('h1');
+    title.classList.remove('wrap-title');
+    title.style.fontSize = '';
+    const max = title.parentElement.clientWidth - $('banner-tools').offsetWidth - 20;
+    const ratio = max / (title.scrollWidth * 1.03);
+    if (ratio < 1) title.style.fontSize = Math.max(19, Math.floor(parseFloat(getComputedStyle(title).fontSize) * ratio)) + 'px';
+    title.classList.toggle('wrap-title', title.scrollWidth > max);
+  }
+  window.addEventListener('resize', fitTitle);
+  const compact = matchMedia('(max-width: 800px)');
+  function resetView() {
+    showRound(!compact.matches && board.children.length > 3 ? -1 : 0);
+  }
+  compact.addEventListener('change', () => { editing?.finish(true); render(true); });
+  function render(reset = false) {
+    const scroll = [$('viewport').scrollLeft, $('viewport').scrollTop];
+    tournament = Results.resolve(state);
+    const size = state.slots.length;
+    const n = state.teams.length;
+    const byes = size - n;
+    const rounds = titles.slice(-Math.log2(size));
+    $('team-count').textContent = n + ' teams';
+    $('match-count').textContent = n === 2 ? '1 match' : (n - 1 + Number(state.thirdPlace)) + ' matches';
+    board.classList.toggle('has-bronze', state.thirdPlace);
+    $('bye-count').hidden = !byes;
+    $('bye-count').textContent = byes + (byes === 1 ? ' bye' : ' byes');
+    renderTitle();
+    board.replaceChildren();
+    $('switcher').replaceChildren();
+    document.querySelector('main').dataset.rounds = rounds.length;
+    document.querySelector('main').classList.toggle('large', rounds.length > 3);
+    board.style.setProperty('--rounds', rounds.length);
+    if (rounds.length > 3) roundTab('Full bracket', -1);
+    rounds.forEach((title, index) => {
+      roundTab(rounds.length > 3 && compact.matches ? codes.at(index - rounds.length) : title, index);
+      const section = element('section', 'round');
+      section.setAttribute('aria-label', title);
+      const header = element('h2', 'heading');
+      header.append(element('b', '', '0' + (index + 1)), element('span', '', title));
+      const games = element('div', 'games');
+      const count = size >> (index + 1);
+      games.style.setProperty('--count', count);
+      for (const match of tournament.rounds[index]) games.append(buildMatch(match));
+      section.append(header, games);
+      board.append(section);
+    });
+    if (reset) resetView();
+    else {
+      showRound(activeRound);
+      $('viewport').scrollTo(...scroll);
+    }
+  }
+
+  function setScoreLabel(button, match) {
+    button.setAttribute('aria-label', (match.result ? 'Edit result for ' : 'Enter score for ') + matchLabel(match.field, match.index) +
+      ', ' + match.teams.map(id => getTeam(id).name).join(' versus '));
+  }
+  const quickPairs = [[1,0],[2,0],[2,1],[3,1],[1,3],[1,2],[0,2],[0,1]];
+  function scores() {
+    return [0,1].map(side => {
+      const value = $('score-' + side).value.trim();
+      return /^\d{1,4}$/.test(value) ? Number(value) : NaN;
+    });
+  }
+  function showResult(check = false) {
+    const {match, walkover, selected, clear} = openMatch;
+    const values = walkover ? null : scores();
+    const result = clear ? null : Results.decide(match.teams, values, selected);
+    const preview = $('score-preview');
+    let message;
+    if (clear) {
+      message = 'Clear the result for ' + matchLabel(match.field, match.index) + '?';
+    } else if (result && match.winner === result.winner) {
+      message = getTeam(result.winner).name + ' will remain the winner.';
+    } else if (result && match.result) {
+      message = getTeam(result.winner).name + ' will replace ' + getTeam(match.winner).name +
+        (match.key === 'bronze' ? ' in third place.' : match.field === 2 ? ' as champion.' :
+          match.field === 4 ? ' in the final.' : ' in ' + matchLabel(match.field / 2, Math.floor(match.index/2)) + '.');
+    } else if (result) {
+      const team = getTeam(result.winner);
+      const next = match.field === 4 ? 'the final' : matchLabel(match.field / 2, Math.floor(match.index/2));
+      message = team.name + (match.key === 'bronze' ? ' will take third place.' : match.field === 2 ? ' will win the tournament.' : ' will advance to ' + next + '.');
+      if (state.thirdPlace && match.field === 4) {
+        const loser = getTeam(match.teams.find(id => id !== team.id));
+        message += ' ' + loser.name + ' will play for third place.';
+      }
+    } else if (walkover) {
+      message = 'Choose the team that advances without a score.';
+    } else if (values.some(Number.isNaN)) {
+      message = 'Enter a whole number from 0 to ' + Results.maxScore + ' for each team.';
+    } else if (check || values[0] !== 0) {
+      message = 'A knockout match cannot end in a tie.';
+    } else {
+      message = 'Enter both scores or choose a quick score.';
+    }
+    preview.textContent = message;
+    preview.classList.toggle('error', !clear && !result && (check || (!walkover && values.some(v => v !== 0))));
+    preview.classList.toggle('valid', !!result);
+    preview.classList.toggle('clearing', clear);
+    match.teams.forEach((id, i) => {
+      $('score-team-' + i).classList.toggle('leading', id === result?.winner);
+      $('walkover-' + i).setAttribute('aria-pressed',String(selected === id));
+      $('score-' + i).setAttribute('aria-invalid', String(!walkover && !clear && (Number.isNaN(values[i]) || (check && !result))));
+    });
+    for (const [a,b] of quickPairs) {
+      $('quick-' + a + '-' + b).setAttribute('aria-pressed', String(!walkover && a === values[0] && b === values[1]));
+    }
+    const plan = clear || result ? Results.plan(state,tournament,match,result) : null;
+    previewImpact(match, plan);
+    const unchanged = match.result && result && match.winner === result.winner &&
+      (result.scores === match.result.scores || (result.scores && Results.same(match.result.scores,result.scores)));
+    $('confirm-score').disabled = !!unchanged;
+    return unchanged ? null : plan;
+  }
+  function previewImpact(match, plan) {
+    const impact = $('impact');
+    impact.replaceChildren();
+    impact.hidden = !match.result || !plan;
+    if (impact.hidden) return;
+    const {affected, cleared, retained} = plan;
+    impact.classList.toggle('warning', !!cleared.length);
+    for (const after of affected) {
+      const pair = element('div','change-pair');
+      const code = matchLabel(after.field, after.index);
+      const names = after.teams.map((id,i) => id ? getTeam(id).name :
+        after.key === 'bronze' ? 'Loser of SF ' + (i + 1) : 'Winner of ' + matchLabel(after.field * 2, after.index * 2 + i));
+      pair.append(element('b','',code),element('span','',names.join(' vs ')));
+      if (state.results[after.key]) pair.append(element('strong','','Result clears'));
+      impact.append(pair);
+    }
+    let note;
+    if (cleared.length) {
+      note = cleared.length + ' later ' + (cleared.length === 1 ? 'result will be cleared.' : 'results will be cleared.');
+      if (retained) note += ' ' + retained + (retained === 1 ? ' other result stays.' : ' other results stay.');
+    } else if (retained) note = 'All other results stay in place.';
+    else if (!affected.length && openMatch.clear) note = 'This match will be ready to score again.';
+    if (note) impact.append(element('p','',note));
+    impact.hidden = !impact.childElementCount;
+  }
+  function scoreMode(walkover, clear = false) {
+    openMatch.walkover = walkover;
+    openMatch.clear = clear;
+    const previous = openMatch.match.result;
+    $('scorer').classList.toggle('is-clearing', clear);
+    $('clear-result').setAttribute('aria-pressed',String(clear));
+    $('confirm-label').textContent = clear ? 'Clear result' : previous ? 'Save correction' : 'Confirm result';
+    $('by-score').setAttribute('aria-pressed', String(!walkover && !clear));
+    $('by-walkover').setAttribute('aria-pressed', String(walkover));
+    $('quick-scores').hidden = walkover || clear;
+    for (const side of [0,1]) {
+      $('stepper-' + side).hidden = walkover || clear;
+      $('walkover-' + side).hidden = !walkover;
+      $('old-value-' + side).hidden = !clear;
+    }
+    showResult();
+  }
+  function scoreField(id, side) {
+    const team = getTeam(id);
+    const row = element('div', 'score-team');
+    row.id = 'score-team-' + side;
+    row.style.setProperty('--color',colorOf(team));
+    const input = element('input', 'score-input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.id = 'score-' + side;
+    input.value = String(openMatch.match.result?.scores?.[side] ?? 0);
+    input.setAttribute('aria-label', team.name + ' score');
+    input.onfocus = () => input.select();
+    input.oninput = () => showResult();
+    const stepper = element('div', 'stepper');
+    stepper.id = 'stepper-' + side;
+    function change(amount) {
+      const button = element('button','step',amount > 0 ? '+' : '−');
+      button.type = 'button';
+      button.id = (amount > 0 ? 'plus-' : 'minus-') + side;
+      button.setAttribute('aria-label',(amount > 0 ? 'Increase ' : 'Decrease ') + team.name + ' score');
+      button.onclick = () => {
+        input.value = String(Math.max(0, Math.min(Results.maxScore, (scores()[side] || 0) + amount)));
+        showResult();
+      };
+      return button;
+    }
+    stepper.append(change(-1), input, change(1));
+    const win = element('button','take-win','Winner');
+    win.type = 'button';
+    win.id = 'walkover-' + side;
+    win.setAttribute('aria-label',team.name + ' wins by walkover');
+    win.prepend(icon('check'));
+    win.onclick = () => { openMatch.selected = id; showResult(); };
+    const previous = openMatch.match.result;
+    const original = scoreUnit(previous, side, previous?.winner === id);
+    original.id = 'old-value-' + side;
+    row.append(crest(team), teamName(team), stepper, win, original);
+    return row;
+  }
+  function openScore(match) {
+    if (match.status !== 'ready' && !match.result) return;
+    editing?.finish(true);
+    notice('');
+    openMatch = {match, walkover:false, selected:match.result?.winner || null};
+    $('score-heading').textContent = match.result ? 'Edit result' : 'Enter result';
+    $('clear-result').hidden = !match.result;
+    const round = titles.at(-Math.log2(match.field));
+    $('score-round').textContent = match.key === 'bronze' ? 'Third-place match' :
+      match.field === 2 ? round : round + ' · ' + matchLabel(match.field, match.index);
+    $('score-fields').replaceChildren(...match.teams.map(scoreField));
+    scoreMode(match.result?.scores === null);
+    scorer.showModal();
+    $('close-score').focus({preventScroll:true});
+  }
+  for (const [a,b] of quickPairs) {
+    const quick = element('button','quick',a + '–' + b);
+    quick.type = 'button';
+    quick.id = 'quick-' + a + '-' + b;
+    quick.onclick = () => {
+      $('score-0').value = String(a);
+      $('score-1').value = String(b);
+      showResult();
+    };
+    $('quick-scores').append(quick);
+  }
+  $('by-score').onclick = () => scoreMode(false);
+  $('by-walkover').onclick = () => scoreMode(true);
+  $('clear-result').onclick = () => scoreMode(false, true);
+  for (const id of ['close-score','cancel-score']) $(id).onclick = () => scorer.close();
+  scorer.addEventListener('click', event => { if (event.target === scorer) scorer.close(); });
+  $('score-form').onsubmit = event => {
+    event.preventDefault();
+    const plan = showResult(true);
+    if (!plan) return;
+    const {match, clear} = openMatch;
+    const label = matchLabel(match.field, match.index);
+    remember((clear ? 'clearing ' : match.result ? 'correction to ' : 'result for ') + label);
+    state.results = plan.results;
+    persist();
+    const result = state.results[match.key];
+    scorer.close();
+    openMatch = null;
+    render();
+    if (match.result) {
+      $('score-' + match.key).focus({preventScroll:true});
+      announce((clear ? 'Cleared ' : 'Corrected ') + label + '.');
+      return;
+    }
+    const remaining = tournament.rounds[match.round].find(m => m.status === 'ready');
+    const next = tournament.rounds[match.round + 1]?.[Math.floor(match.index/2)];
+    if (activeRound === match.round && (compact.matches || board.classList.contains('single')) &&
+        next && tournament.rounds[match.round].every(m => m.winner)) {
+      showRound(match.round + 1);
+      if (compact.matches) $('switcher').scrollIntoView({block:'nearest'});
+    }
+    const focus = remaining || next;
+    if (focus) $('score-' + focus.key)?.focus({preventScroll:true});
+    announce(getTeam(result.winner).name + ' won ' + matchLabel(match.field, match.index) + '.');
+  };
+
+  function medal(place, team) {
+    const row = element('section','medal ' + place);
+    row.id = place + '-medal';
+    const number = element('b','medal-icon', place === 'silver' ? '2' : '3');
+    const words = element('div','medal-words');
+    const name = element('strong','medal-name',team ? team.name : 'To be decided');
+    if ((team?.name.length || 0) > 12) name.classList.add('long');
+    words.append(element('span','medal-place',place),name);
+    row.append(number, team ? crest(team) : icon('unknown','crest'), words);
+    return row;
+  }
+
+  function routeStop(match) {
+    const stop = element('li','stop');
+    const opponent = getTeam(match.loser);
+    const side = match.teams.indexOf(match.winner);
+    const score = match.result?.scores;
+    const label = matchLabel(match.field,match.index);
+    const outcome = score ? score[side] + '–' + score[1-side] : opponent ? 'Walkover' : 'Bye';
+    const opponentName = element('span','opponent',opponent ? opponent.name : 'Auto-advance');
+    if (opponent?.name.length > 12) opponentName.classList.add('long');
+    const game = element('div','route-game');
+    if (opponent) game.append(element('span','versus','vs'));
+    game.append(opponent ? crest(opponent) : icon('flash','crest'),opponentName);
+    stop.append(element('b','leg',label),game,element('strong',score ? 'outcome' : 'outcome words',outcome));
+    return stop;
+  }
+  function celebration() {
+    // A brief, repeatable shower of paper in the event colors.
+    const fragments = document.createDocumentFragment();
+    for (let i=0; i<72; i++) {
+      const strip = element('i','');
+      strip.style.setProperty('--x', ((i * 47) % 101) + '%');
+      strip.style.setProperty('--drift', ((i * 23) % 31 - 15) + 'vw');
+      strip.style.setProperty('--turn', (i % 2 ? 1 : -1) * (360 + i * 19) + 'deg');
+      strip.style.setProperty('--time', (1.7 + (i*17 % 16)/10) + 's');
+      strip.style.setProperty('--delay', ((i*11 % 19)/24 - .4) + 's');
+      fragments.append(strip);
+    }
+    $('confetti').replaceChildren(fragments);
+  }
+  function showPodium() {
+    if (!tournament.champion) return;
+    editing?.finish(true);
+    const team = getTeam(tournament.champion);
+    $('event-label').textContent = state.title;
+    const name = element('h2','',team.name);
+    name.id = 'winner-name';
+    const hero = $('champion-title');
+    hero.replaceChildren(crest(team),name);
+    $('medals').replaceChildren(medal('silver',getTeam(tournament.silver)));
+    if (state.thirdPlace) $('medals').append(medal('bronze',getTeam(tournament.bronze)));
+    const route = tournament.rounds.map(round => round.find(match => match.winner === team.id));
+    $('route').replaceChildren(...route.map(routeStop));
+    $('route').classList.toggle('many',route.length > 3);
+    celebration();
+    $('audience').showModal();
+    $('audience').scrollTop = 0;
+    fitWinner();
+  }
+  function fitWinner() {
+    if (!$('audience').open) return;
+    const hero = $('champion-title');
+    const name = $('winner-name');
+    name.style.fontSize = '';
+    name.style.whiteSpace = 'nowrap';
+    const available = hero.clientWidth - hero.firstChild.getBoundingClientRect().width - 42;
+    const scale = available / name.scrollWidth;
+    if (scale < 1) name.style.fontSize = Math.max(26,Math.floor(parseFloat(getComputedStyle(name).fontSize)*scale)) + 'px';
+    name.style.whiteSpace = '';
+  }
+  $('back-to-board').onclick = () => $('audience').close();
+  window.addEventListener('resize', fitWinner);
+
+  // Setup owns a private copy until the user applies the preview.
+  function showPanel(teams) {
+    roster.classList.toggle('show-draw', !teams);
+    $('show-teams').setAttribute('aria-pressed', String(teams));
+    $('show-draw').setAttribute('aria-pressed', String(!teams));
+  }
+  function setBulk(active) {
+    $('bulk').hidden = !active;
+    $('roster-list').hidden = active;
+    $('paste-list').hidden = active;
+    $('save-teams').disabled = active;
+    $('show-draw').disabled = active;
+    if (active) {
+      $('bulk-names').value = draft.teams.map(t => t.name).join('\n');
+      $('bulk-names').focus();
+      $('bulk-names').select();
+    }
+  }
+  function setupError(message = '', input) {
+    $('team-error').textContent = message;
+    roster.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+    if (input) {
+      showPanel(true);
+      input.setAttribute('aria-invalid','true');
+      input.focus();
+    }
+  }
+  function drawPreview() {
+    const { teams, slots, mode } = draft;
+    const count = teams.length;
+    const byes = slots.length - count;
+    $('third-place').disabled = count < 4;
+    $('bronze-hint').hidden = count >= 4;
+    if (count < 4) draft.thirdPlace = false;
+    $('third-place').checked = draft.thirdPlace;
+    const pending = JSON.stringify(draft) !== JSON.stringify(state);
+    const redraw = !Results.same(draft.slots, state.slots) && Object.keys(state.results).length > 0;
+    const removeBronze = !draft.thirdPlace && !!state.results.bronze;
+    $('redraw-warning').hidden = !redraw && !removeBronze;
+    const countPlayed = Object.keys(state.results).length;
+    $('redraw-label').textContent = redraw ? 'Replace the draw and clear ' + countPlayed +
+      (countPlayed === 1 ? ' recorded result' : ' recorded results') : 'Remove the third-place match and its result';
+    $('save-teams').textContent = redraw ? 'Replace draw' : 'Apply draw';
+    $('allow-redraw').checked = false;
+    $('preview-label').textContent = pending ? 'Pending changes' : 'Current draw';
+    $('preview-label').classList.toggle('pending', pending);
+    $('capacity').textContent = count + ' / 32';
+    $('draw-summary').textContent = count + ' teams · ' + (byes || 'No') + (byes === 1 ? ' bye' : ' byes');
+    $('method-note').textContent = {
+      list: 'Pair teams in list order. Byes are spread across the bracket.',
+      random: byes ? 'All teams have an equal chance of a bye.' : 'Shuffle again for a new draw.',
+      seeded: 'Rank teams from strongest to weakest. Top seeds get byes first.'
+    }[mode];
+    for (const id of Draw.modes) {
+      $('mode-' + id).setAttribute('aria-pressed',String(id === mode));
+    }
+    $('shuffle').hidden = mode !== 'random';
+    const preview = $('preview');
+    preview.replaceChildren();
+    function entry(id) {
+      const t = teams.find(team => team.id === id);
+      const item = element('div','entry');
+      if (!t) {
+        item.classList.add('direct');
+        item.append(element('b','','Bye'), 'Auto-advance');
+      } else {
+        const name = element('span','entry-name', clean(t.name) || 'Unnamed');
+        name.title = t.name;
+        name.dir = 'auto';
+        if (mode === 'seeded') item.append(element('span','rank','#' + (teams.indexOf(t) + 1)));
+        item.append(crest(t), name);
+      }
+      return item;
+    }
+    for (let i = 0; i < slots.length; i += 2) {
+      const pair = element('div','pair');
+      const code = matchLabel(slots.length, i / 2);
+      pair.append(element('span','pair-code',code),entry(slots[i]),entry(slots[i+1]));
+      preview.append(pair);
+    }
+  }
+
+  function fieldControl(id, label, symbol, handler) {
+    const button = element('button','square');
+    button.type = 'button';
+    button.id = id;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.append(icon(symbol));
+    button.addEventListener('click', handler);
+    return button;
+  }
+  function fields() {
+    const { teams, removed } = draft;
+    $('fields').replaceChildren(...teams.map((team, i) => {
+      const field = element('div', 'field');
+      const input = nameInput(team, 'name-' + team.id);
+      input.setAttribute('aria-label','Team ' + (i + 1) + ' name');
+      input.addEventListener('input', () => {
+        setupError();
+        team.name = input.value;
+        drawPreview();
+      });
+      const order = element('span','order',String(i+1));
+      const moves = element('div','moves');
+      for (const [direction, delta] of [['up',-1],['down',1]]) {
+        const id = direction + '-' + team.id;
+        const move = fieldControl(id, 'Move team ' + (i+1) + ' ' + direction, 'chevron', () => {
+          teams.splice(i, 1);
+          teams.splice(i + delta, 0, team);
+          refreshDraft(draft.mode !== 'random');
+          ($(id).disabled ? $('name-' + team.id) : $(id)).focus({preventScroll:true});
+          $('name-' + team.id).scrollIntoView({block:'nearest'});
+        });
+        move.disabled = !teams[i + delta];
+        moves.append(move);
+      }
+      const remove = fieldControl('remove-' + team.id, 'Remove team ' + (i + 1), 'cross', () => {
+        if (!invalidName(team.name)) removed.push({team:{...team, name:clean(team.name)}, index:i});
+        teams.splice(i,1);
+        refreshDraft();
+        $('restore-team').scrollIntoView({block:'nearest'});
+      });
+      remove.disabled = teams.length === 2;
+      field.append(order, crest(team), input, moves, remove);
+      return field;
+    }));
+    $('add-team').disabled = teams.length >= Draw.maxTeams;
+    $('restore-team').hidden = !removed.length || teams.length >= Draw.maxTeams;
+    $('restore-team').textContent = removed.length ? 'Restore ' + removed.at(-1).team.name : '';
+  }
+  function refreshDraft(repair = true) {
+    if (repair) draft.slots = Draw.arrange(draft.teams, draft.mode);
+    setupError();
+    fields();
+    drawPreview();
+  }
+  function setup() {
+    editing?.finish(true);
+    notice('');
+    draft = clone(state);
+    $('event-name').value = draft.title;
+    setBulk(false);
+    showPanel(true);
+    refreshDraft(false);
+    roster.showModal();
+    $('fields').scrollTop = 0;
+    $('preview').scrollTop = 0;
+    $('close').focus({preventScroll:true});
+  }
+  $('edit-teams').addEventListener('click', setup);
+  $('show-teams').onclick = () => showPanel(true);
+  $('show-draw').onclick = () => showPanel(false);
+  $('third-place').onchange = event => {
+    setupError();
+    draft.thirdPlace = event.target.checked;
+    drawPreview();
+  };
+  $('event-name').oninput = event => {
+    setupError();
+    draft.title = event.target.value;
+    drawPreview();
+  };
+  $('add-team').onclick = () => {
+    const { teams, removed } = draft;
+    if (teams.length >= Draw.maxTeams) return;
+    if (teams.length + removed.length >= Draw.maxTeams) removed.shift();
+    const team = Draw.newTeam(teams.concat(removed.map(r => r.team)), '');
+    teams.push(team);
+    refreshDraft();
+    $('name-' + team.id).focus();
+  };
+  $('restore-team').onclick = () => {
+    const { teams, removed } = draft;
+    if (teams.length >= Draw.maxTeams || !removed.length) return;
+    const {team,index} = removed.pop();
+    teams.splice(index,0,team);
+    refreshDraft();
+    $('name-' + team.id).scrollIntoView({block:'nearest'});
+  };
+  $('paste-list').onclick = () => { setupError(); setBulk(true); };
+  $('cancel-list').onclick = () => { setupError(); setBulk(false); };
+  $('bulk-names').oninput = () => setupError();
+  $('use-list').onclick = () => {
+    const input = $('bulk-names');
+    const names = input.value.trim().split(/\r?\n/).map(clean);
+    const invalid = Draw.validate(names);
+    if (invalid) return setupError(invalid.error,input);
+    const old = draft.teams;
+    const next = names.map(name => old.find(team => Draw.key(team.name) === Draw.key(name)));
+    names.forEach((name,i) => {
+      if (!next[i] && old[i] && !next.includes(old[i])) next[i] = old[i];
+    });
+    draft.teams = names.map((name,i) => {
+      if (!next[i]) next[i] = Draw.newTeam(next.filter(Boolean), name);
+      return {...next[i], name};
+    });
+    draft.removed = [];
+    setBulk(false);
+    const sameTeams = old.length === names.length && old.every(t => next.includes(t));
+    refreshDraft(draft.mode !== 'random' || !sameTeams);
+  };
+  for (const mode of Draw.modes) {
+    $('mode-' + mode).onclick = () => {
+      if (mode === draft.mode) return;
+      draft.mode = mode;
+      draft.slots = Draw.arrange(draft.teams,mode);
+      drawPreview();
+    };
+  }
+  $('shuffle').onclick = () => {
+    draft.slots = Draw.arrange(draft.teams, 'random');
+    drawPreview();
+  };
+  $('team-form').addEventListener('keydown', event => {
+    if (event.target.tagName === 'INPUT' && event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      if ($('bulk').hidden) $('team-form').requestSubmit();
+    }
+  });
+  $('team-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!$('bulk').hidden) return;
+    const titleError = invalidName(draft.title, [], true);
+    if (titleError) return setupError(titleError,$('event-name'));
+    const invalid = Draw.validate(draft.teams.map(team => team.name));
+    if (invalid) return setupError(invalid.error,$('name-' + draft.teams[invalid.index].id));
+    draft.title = clean(draft.title);
+    draft.teams.forEach(t => t.name = clean(t.name));
+    if (!$('redraw-warning').hidden) {
+      if (!$('allow-redraw').checked) return setupError('Confirm removal of the affected results.');
+      if (Results.same(draft.slots, state.slots)) delete draft.results.bronze;
+      else draft.results = {};
+    }
+    if (JSON.stringify(state) !== JSON.stringify(draft)) {
+      remember(Results.same(state.slots,draft.slots) ? 'setup changes' : 'new draw');
+    }
+    state = draft;
+    persist();
+    roster.close();
+    render(true);
+    announce('Draw updated for ' + state.teams.length + ' teams.');
+  });
+  for (const id of ['cancel', 'close']) $(id).onclick = () => roster.close();
+  roster.addEventListener('click', event => {
+    if (event.target === roster) roster.close();
+  });
+
+  const files = $('file-panel');
+  let fileOperation = 0;
+  let candidate = null;
+  let storageState = 'ready';
+
+  const snapshotData = () => clone({...state, champion:tournament.champion, silver:tournament.silver, bronze:tournament.bronze});
+  function storageStatus(status) {
+    storageState = status;
+    const available = status !== 'off' && status !== 'damaged';
+    $('storage-tools').classList.toggle('unsaved', !available);
+    $('storage-indicator').textContent = {
+      ready:'Autosave on', saved:'Saved locally', resumed:'Restored', off:'Autosave off', damaged:'Check save'
+    }[status];
+    $('storage-info').classList.toggle('caution', !available);
+    $('storage-info').textContent = available ?
+      'Changes are saved in this browser. Download a JSON copy before moving the app or clearing browser data.' :
+      status === 'off' ? 'Autosave is unavailable. Save a JSON copy before closing this page.' :
+      'The previous autosave could not be opened. The next change will replace it.';
+  }
+  function persist() {
+    try {
+      const saved = JSON.stringify(state);
+      localStorage.setItem(Archive.key, saved);
+      if (localStorage.getItem(Archive.key) !== saved) throw new Error('Storage did not retain the tournament.');
+      storageStatus('saved');
+    } catch {
+      if (storageState !== 'off') notice('Autosave unavailable. Use Files to save a JSON copy.');
+      storageStatus('off');
+    }
+  }
+  function resume() {
+    let saved;
+    try {
+      saved = localStorage.getItem(Archive.key);
+    } catch {
+      storageStatus('off');
+      notice('Autosave unavailable. Use Files to save a JSON copy.');
+      return;
+    }
+    if (saved === null) {
+      persist();
+      return;
+    }
+    try {
+      state = Archive.parse(saved);
+      storageStatus('resumed');
+    } catch {
+      storageStatus('damaged');
+      notice('Could not restore the last tournament. Open a JSON copy in Files.');
+    }
+  }
+  function fileMessage(text, failed = false) {
+    $('file-status').classList.toggle('error', failed);
+    $('file-status').textContent = text;
+  }
+  function overview(data) {
+    const count = Object.keys(data.results).length;
+    return data.teams.length + ' teams · ' + count + (count === 1 ? ' result' : ' results');
+  }
+  function showFileActions() {
+    ++fileOperation;
+    candidate = null;
+    $('file-actions').hidden = false;
+    $('file-confirm').hidden = true;
+    $('export-png').disabled = false;
+    $('json-file').value = '';
+    $('file-title').textContent = state.title;
+    $('file-count').textContent = overview(state);
+    fileMessage('');
+  }
+  function replacePrompt(incoming) {
+    ++fileOperation;
+    candidate = incoming;
+    fileMessage('');
+    $('file-actions').hidden = true;
+    $('file-confirm').hidden = false;
+    $('keep-option').hidden = !!incoming;
+    $('keep-teams').checked = false;
+    $('replacement-heading').textContent = incoming ? 'Open ' + incoming.title + '?' : 'Start a new tournament?';
+    $('replacement-note').textContent = incoming ? overview(incoming) : 'Start with eight example teams and no results.';
+    $('replace-warning').textContent = storageState === 'off' ?
+      'This replaces the open tournament. Save a JSON file first to keep a copy.' :
+      'This replaces the open tournament and its autosave. Save a JSON file first to keep a copy.';
+    $('confirm-replace').textContent = incoming ? 'Open tournament' : 'Start new';
+    $('cancel-replace').focus();
+  }
+  $('files').onclick = () => {
+    editing?.finish(true);
+    notice('');
+    showFileActions();
+    files.showModal();
+  };
+  $('close-files').onclick = () => files.close();
+  files.addEventListener('click', event => { if (event.target === files) files.close(); });
+  $('cancel-replace').onclick = () => { showFileActions(); $('close-files').focus(); };
+  $('new-tournament').onclick = () => replacePrompt(null);
+  $('keep-teams').onchange = () => {
+    $('replacement-note').textContent = $('keep-teams').checked ?
+      'Keep the current draw and clear all results.' : 'Start with eight example teams and no results.';
+  };
+  $('confirm-replace').onclick = () => {
+    const next = candidate || ($('keep-teams').checked ? {...clone(state),results:{},removed:[]} : Draw.initial());
+    remember(candidate ? 'opening a tournament' : 'new tournament');
+    files.close();
+    candidate = null;
+    state = next;
+    render(true);
+    persist();
+    window.scrollTo(0,0);
+    announce(state.title + ' is open.');
+  };
+  $('save-json').onclick = () => {
+    const data = JSON.stringify(snapshotData(),null,2);
+    try {
+      Archive.parse(data);
+      Archive.download(new Blob([data],{type:'application/json'}),state.title,'json');
+      fileMessage('JSON download requested.');
+    } catch {
+      fileMessage('Could not save this tournament. Check your browser’s download settings.',true);
+    }
+  };
+  $('open-json').onclick = () => {
+    $('json-file').value = '';
+    $('json-file').click();
+  };
+  $('json-file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const operation = ++fileOperation;
+    $('export-png').disabled = false;
+    if (file.size > Archive.maxBytes) {
+      fileMessage('Choose a Knockflare JSON file smaller than 256 KB.',true);
+      return;
+    }
+    fileMessage('Checking tournament…');
+    try {
+      const contents = await file.text();
+      if (operation === fileOperation && files.open) replacePrompt(Archive.parse(contents));
+    } catch (error) {
+      if (operation === fileOperation && files.open) {
+        fileMessage((error instanceof DOMException ? 'The file could not be read.' : error.message) +
+          ' Your tournament is unchanged.', true);
+      }
+    }
+  };
+  $('export-png').onclick = async () => {
+    const operation = ++fileOperation;
+    const data = clone(state);
+    $('export-png').disabled = true;
+    fileMessage('Preparing the whole bracket…');
+    try {
+      const image = await Poster.make(data);
+      if (operation !== fileOperation || !files.open) return;
+      Archive.download(image.blob,data.title,'png');
+      fileMessage('PNG download requested · ' + image.width + ' × ' + image.height + ' px');
+    } catch {
+      if (operation === fileOperation) fileMessage('Unable to create the image. Free some memory and try again.',true);
+    } finally {
+      if (operation === fileOperation) $('export-png').disabled = false;
+    }
+  };
+
+  function load(data) {
+    ++fileOperation;
+    candidate = null;
+    files.close();
+    const next = Draw.read(data);
+    next.results = Results.resolve({...next,results:data?.results}).confirmed;
+    $('audience').close();
+    scorer.close();
+    openMatch = null;
+    $('score-fields').replaceChildren();
+    editing = null;
+    roster.close();
+    draft = null;
+    $('fields').replaceChildren();
+    $('bulk-names').value = '';
+    state = next;
+    past.length = future.length = 0;
+    historyControls();
+    announce('');
+    notice('');
+    render(true);
+    persist();
+    window.scrollTo(0,0);
+  }
+  window.bracket = {
+    get: snapshotData,
+    load,
+    reset: () => load(Draw.initial())
+  };
+  resume();
+  historyControls();
+  render(true);
+})();
+</script>
+</body>
+</html>
